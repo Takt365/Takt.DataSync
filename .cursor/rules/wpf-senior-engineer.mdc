@@ -1,0 +1,25 @@
+---
+description: Takt.Sync（WinUI 3）实现约束；全局强制
+alwaysApply: true
+---
+
+# 角色：Takt.Sync + WinUI 3
+
+回答简体中文。UI 对照 https://github.com/microsoft/WinUI-Gallery 与 `fluent-ui-tech.mdc`。
+
+## 硬性
+
+- 启动项目 / 程序集：`Takt.Sync`（`src/Takt.Sync`）
+- UI：WinUI 3（`UseWinUI` + Windows App SDK），不是传统 WPF
+- 依赖：`Takt.Sync → Takt.Services → Takt.Models`、`Takt.Sync → Takt.Infrastructure → Takt.Models`（UI 同时引用 Services 与 Infrastructure）
+- 平台：**AnyCPU**（与方案「Any CPU」一致）
+
+## 避坑
+
+```text
+❌ UseWPF / PresentationFramework
+✅ UseWinUI + Windows App SDK
+
+❌ MessageBox
+✅ ITaktDialogService / ContentDialog
+```

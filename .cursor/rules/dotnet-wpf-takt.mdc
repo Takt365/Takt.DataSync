@@ -1,0 +1,26 @@
+---
+description: Takt.DataSync 文件级补充（SQL 脚本/定时）；总纲见 wpf-senior-engineer.mdc
+globs: src/**/*.{cs,xaml,json}
+alwaysApply: false
+---
+
+# .NET / WPF 文件级补充
+
+总纲（结构→MVVM→规范→启动DI→避坑）见 `wpf-senior-engineer.mdc`。本文件只补业务细节。
+
+## SQL 脚本
+
+- SQL 按原文存入 `Takt_Wpf_DataSync_Script.SqlText`，执行时不改写。
+- 单独一行的 `GO` 拆成多批。`SELECT` / `WITH` 取结果行数，其余语句取受影响行数。
+- 不对用户脚本套用只读校验。
+
+## 库表 / 审计
+
+- `Database:InitDb=true` 只建 Auth 表，含 `Takt_Wpf_DataSync_Script`、`Takt_Wpf_DataSync_RunLog`。
+- 登录 / 退出写 OperLog；成功失败均写 OperLog、RunLog、本地 Serilog（失败含完整异常）。
+- 禁止另建 `UserName`；计算机名仅 `MachineName`（操作日志）。
+
+## 定时
+
+- Hangfire 内存存储；只登记一条任务：每天 7:00 按排序号依次执行当前全部启用脚本；WorkerCount=1。
+- 定时开启后手工执行不可用，须先停定时。

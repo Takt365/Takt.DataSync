@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Takt.Models/Takt.Models.csproj" />
+    <Project Path="src/Takt.Infrastructure/Takt.Infrastructure.csproj" />
+    <Project Path="src/Takt.Services/Takt.Services.csproj" />
+    <Project Path="src/Takt.Sync/Takt.Sync.csproj" />
+  </Folder>
+</Solution>

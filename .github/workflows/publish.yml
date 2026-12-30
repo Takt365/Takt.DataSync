@@ -1,0 +1,103 @@
+# 云端自包含发布：产出 Takt.Sync.exe（.NET 8/9/10 × win-x86 / win-x64 / win-arm64）
+# 对齐本仓库 publish.bat：--self-contained + WindowsAppSDKSelfContained + Unpackaged
+name: Publish
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+Perms:
+  contents: read
+
+concurrency:
+  group: publish-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CONFIG: Release
+  PROJECT: src/Takt.Sync/Takt.Sync.csproj
+  ARTIFACT_PREFIX: Takt.DataSync
+
+jobs:
+  publish:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            9.0.x
+            10.0.x
+
+      - name: Prepare appsettings.json
+        shell: pwsh
+        run: |
+          $example = 'src/Takt.Sync/appsettings.example.json'
+          $target = 'src/Takt.Sync/appsettings.json'
+          if (-not (Test-Path -LiteralPath $target)) {
+            if (-not (Test-Path -LiteralPath $example)) {
+              throw "missing $example"
+            }
+            Copy-Item -LiteralPath $example -Destination $target
+            Write-Host "Copied appsettings.example.json -> appsettings.json"
+          }
+
+      - name: Publish net8 / net9 / net10 × win-x86 / win-x64 / win-arm64
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          [xml]$props = Get-Content -LiteralPath 'Directory.Build.props' -Encoding UTF8
+          $tfms = @($props.Project.PropertyGroup.TaktWinUiTfms -split ';' | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
+          if ($tfms.Count -eq 0) {
+            throw 'Directory.Build.props missing TaktWinUiTfms'
+          }
+          $rids = @($props.Project.PropertyGroup.TaktPublishRids -split ';' | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
+          if ($rids.Count -eq 0) {
+            throw 'Directory.Build.props missing TaktPublishRids'
+          }
+
+          $root = Join-Path $PWD 'artifacts/publish'
+          if (Test-Path -LiteralPath $root) {
+            Remove-Item -LiteralPath $root -Recurse -Force
+          }
+          New-Item -ItemType Directory -Force -Path $root | Out-Null
+
+          foreach ($tfm in $tfms) {
+            foreach ($rid in $rids) {
+              $out = Join-Path $root (Join-Path $tfm $rid)
+              New-Item -ItemType Directory -Force -Path $out | Out-Null
+              Write-Host "=== publish $tfm $rid ==="
+              & dotnet publish $env:PROJECT `
+                -c $env:CONFIG `
+                -f $tfm `
+                -r $rid `
+                --self-contained true `
+                -p:PublishTrimmed=false `
+                -p:WindowsAppSDKSelfContained=true `
+                -p:WindowsPackageType=None `
+                -o $out
+              if ($LASTEXITCODE -ne 0) {
+                throw "dotnet publish failed: $tfm $rid"
+              }
+              $exe = Join-Path $out 'Takt.Sync.exe'
+              if (-not (Test-Path -LiteralPath $exe)) {
+                throw "missing $exe"
+              }
+              Write-Host "OK: $exe"
+            }
+          }
+
+      - name: Upload publish artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.ARTIFACT_PREFIX }}-publish-${{ github.sha }}
+          path: artifacts/publish
+          if-no-files-found: error
+          retention-days: 14

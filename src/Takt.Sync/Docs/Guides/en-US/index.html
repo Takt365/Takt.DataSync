@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Data Sync — Help</title>
+  <style>
+    :root { color-scheme: light; --fg: #202124; --muted: #5f6368; --bd: #dadce0; --bg: #fff; --accent: #4285F4; }
+    @media (prefers-color-scheme: dark) {
+      :root { color-scheme: dark; --fg: #e8eaed; --muted: #9aa0a6; --bd: #3c4043; --bg: #202124; --accent: #8ab4f8; }
+    }
+    :root[data-theme="light"] { color-scheme: light; --fg: #202124; --muted: #5f6368; --bd: #dadce0; --bg: #fff; --accent: #4285F4; }
+    :root[data-theme="dark"] { color-scheme: dark; --fg: #e8eaed; --muted: #9aa0a6; --bd: #3c4043; --bg: #202124; --accent: #8ab4f8; }
+    body { font-family: "Segoe UI", "Microsoft YaHei", sans-serif; margin: 0; background: var(--bg); color: var(--fg); line-height: 1.55; }
+    header { padding: 20px 24px; border-bottom: 1px solid var(--bd); }
+    header h1 { margin: 0 0 6px; font-size: 1.45rem; }
+    header p { margin: 0; color: var(--muted); }
+    nav { padding: 12px 24px; border-bottom: 1px solid var(--bd); display: flex; flex-wrap: wrap; gap: 12px; }
+    nav a { color: var(--accent); text-decoration: none; }
+    main { max-width: 880px; padding: 20px 24px 48px; }
+    h2 { font-size: 1.2rem; margin-top: 1.6em; border-bottom: 1px solid var(--bd); padding-bottom: 6px; }
+    table { border-collapse: collapse; width: 100%; margin: 12px 0; }
+    th, td { border: 1px solid var(--bd); padding: 8px 10px; text-align: left; vertical-align: top; }
+    th { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+    code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 0.92em; }
+    ul { padding-left: 1.25rem; }
+    img.shot { display: block; max-width: 100%; height: auto; margin: 12px 0; border: 1px solid var(--bd); }
+    figure.shot { margin: 16px 0; }
+    figcaption { color: var(--muted); font-size: 0.92em; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Data Sync — Help</h1>
+    <p>Calculate takt · Balance the line · Stabilize production</p>
+    <p>Store SQL as written. Run it on a Hangfire schedule through SqlSugar.</p>
+  </header>
+  <nav>
+    <a href="#about">About</a>
+    <a href="#first">First run</a>
+    <a href="#ui">Buttons</a>
+    <a href="#rules">Rules</a>
+    <a href="#config">Config files</a>
+    <a href="#shots">Screenshots</a>
+  </nav>
+  <main>
+    <h2 id="about">About</h2>
+    <table>
+      <thead><tr><th>Item</th><th>Content</th></tr></thead>
+      <tbody>
+        <tr><td>Project name</td><td>Takt.DataSync</td></tr>
+        <tr><td>Product name</td><td>Data Sync</td></tr>
+        <tr><td>Developer</td><td>Takt365</td></tr>
+        <tr><td>Version</td><td>0.1.0.0</td></tr>
+        <tr><td>License</td><td>Proprietary software. Unauthorized copying, modification, distribution or other use is prohibited.</td></tr>
+        <tr><td>Copyright</td><td>Copyright (c) 2025-2026 Takt Technologies Co., Ltd. All rights reserved.</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="first">First run</h2>
+    <ol>
+      <li>Sign in after start. The current domain user is shown.</li>
+      <li>The main window opens. Left pane: Home, Settings, Scripts, Scheduling, Identity, Localization, Logs, and Help.</li>
+    </ol>
+
+    <h2 id="ui">Buttons</h2>
+    <table>
+      <thead><tr><th>Button</th><th>Action</th></tr></thead>
+      <tbody>
+        <tr><td>New / Save / Delete / Import</td><td>Edit SQL scripts. Import copies the file text as written.</td></tr>
+        <tr><td>Execute</td><td>On Scripts, run the selected script. On Scheduling, run every enabled script once.</td></tr>
+        <tr><td>Schedule</td><td>Start or stop Hangfire. Every day at 07:00, run all currently enabled scripts in order.</td></tr>
+        <tr><td>Help</td><td>Open this help file</td></tr>
+      </tbody>
+    </table>
+    <p>While the schedule is running, Execute is unavailable. Stop the schedule first.</p>
+
+    <h2 id="rules">Rules</h2>
+    <p><strong>SQL</strong></p>
+    <ul>
+      <li>SQL is stored and executed as written. The app does not rewrite the script.</li>
+      <li>A line that is only <code>GO</code> splits batches.</li>
+      <li><code>SELECT</code> / <code>WITH</code> uses the result row count. Other statements use affected rows.</li>
+    </ul>
+    <p><strong>Schedule</strong></p>
+    <ul>
+      <li>Hangfire uses in-memory storage. Worker count is 1.</li>
+      <li>Every day at 07:00, run all currently enabled scripts in order.</li>
+      <li>One run at a time.</li>
+    </ul>
+    <p><strong>Logs</strong>: each run writes <code>Takt_Wpf_DataSync_RunLog</code> with the SQL snapshot, trigger, affected rows, and message. The message lists each <code>GO</code> batch, row count, and <code>PRINT</code> text.</p>
+
+    <h2 id="config">Config files</h2>
+    <table>
+      <thead><tr><th>File</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td><code>appsettings.json</code></td><td>Connection string, InitDb, SeedData</td></tr>
+      </tbody>
+    </table>
+    <h2 id="shots">Screenshots</h2>
+    <p>Refresh screenshots with <code>.\tools\Capture-DocsScreenshots.ps1 -App DataSync</code>. Images are stored in <code>Docs\Images\{language}</code>.</p>
+  </main>
+</body>
+</html>
