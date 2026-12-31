@@ -28,7 +28,7 @@ public sealed class TaktScriptExecuteResult
     public int AffectedRows { get; set; } = 0;
 
     /// <summary>
-    /// 分批执行日志。
+    /// 分批脚本日志。
     /// </summary>
     public string LogText { get; set; } = string.Empty;
 }

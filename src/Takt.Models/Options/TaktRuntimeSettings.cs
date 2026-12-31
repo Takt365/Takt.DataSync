@@ -43,7 +43,7 @@ public sealed class TaktRuntimeSettings
     /// </summary>
     /// <remarks>
     /// 对应配置键：Database:InitDb。
-    /// true 时由 InitDb 创建 Takt_Wpf_DataSync、Takt_Wpf_DataSync_OperLog、Takt_Wpf_DataSync_FileLog。
+    /// true 时由 InitDb 创建 Takt_Wpf_DataSync、Takt_Wpf_DataSync_OperLog、Takt_Wpf_DataSync_ScriptLog。
     /// </remarks>
     public bool InitDb { get; init; }
 }

@@ -39,12 +39,13 @@ public sealed class TaktDataSyncScriptCreateValidator : AbstractValidator<TaktDa
             .MaximumLength(260).WithMessage("ui.text.sqlfilename.invalid")
             .When(x => x.ScriptType == TaktScriptTypes.File);
         RuleFor(x => x.SqlText)
-            .NotEmpty().WithMessage("ui.text.sqltext.required")
-            .When(x => x.ScriptType == TaktScriptTypes.Text);
+            .NotEmpty().WithMessage("ui.text.sqltext.required");
         RuleFor(x => x.Cron)
             .MaximumLength(80).WithMessage("ui.text.cronlength.invalid");
         RuleFor(x => x.IsEnabled)
             .InclusiveBetween(0, 1).WithMessage("ui.text.n01.invalid");
+        RuleFor(x => x.ExtField)
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.extrafieldcontainsspecialcharacterspleas.invalid");
         RuleFor(x => x.Remark)
             .MaximumLength(500).WithMessage("ui.text.n5002.invalid");
     }
@@ -74,12 +75,13 @@ public sealed class TaktDataSyncScriptUpdateValidator : AbstractValidator<TaktDa
             .MaximumLength(260).WithMessage("ui.text.sqlfilename.invalid")
             .When(x => x.ScriptType == TaktScriptTypes.File);
         RuleFor(x => x.SqlText)
-            .NotEmpty().WithMessage("ui.text.sqltext.required")
-            .When(x => x.ScriptType == TaktScriptTypes.Text);
+            .NotEmpty().WithMessage("ui.text.sqltext.required");
         RuleFor(x => x.Cron)
             .MaximumLength(80).WithMessage("ui.text.cronlength.invalid");
         RuleFor(x => x.IsEnabled)
             .InclusiveBetween(0, 1).WithMessage("ui.text.n01.invalid");
+        RuleFor(x => x.ExtField)
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.extrafieldcontainsspecialcharacterspleas.invalid");
         RuleFor(x => x.Remark)
             .MaximumLength(500).WithMessage("ui.text.n5002.invalid");
     }
@@ -116,8 +118,7 @@ public sealed class TaktDataSyncScriptImportValidator : AbstractValidator<TaktDa
             .NotEmpty().WithMessage("ui.text.sqlfilename.required")
             .When(x => TaktScriptTypes.IsFile(x.ScriptType));
         RuleFor(x => x.SqlText)
-            .NotEmpty().WithMessage("ui.text.sqltext.required")
-            .When(x => !TaktScriptTypes.IsFile(x.ScriptType));
+            .NotEmpty().WithMessage("ui.text.sqltext.required");
         RuleFor(x => x.Cron)
             .MaximumLength(80).WithMessage("ui.text.cronlength.invalid");
         RuleFor(x => x.IsEnabled)

@@ -1,6 +1,6 @@
--- ========================================
+﻿-- ========================================
 -- 项目名称：节拍·Takt.DataSync
--- 文件名称：04-leanfine-sync-Ecn.sql
+-- 文件名称：04-leanfine-sync-ecn.sql
 -- 创建时间：2026-12-29
 -- 创建人：Takt365(Cursor AI)
 -- 脚本名称：LeanFine_Pord 同步设变
@@ -10,7 +10,7 @@
 --   用 MERGE 代替整表删除再插入。已有行保留原 GUID。
 --   只更新业务字段已变化的行。源端消失的业务键保留不动。
 --   设变日期截成 10 位，第 6 列截成 20 位。
---   子件按 S001 到 S016 匹配。匹配前按 LeanFine 规则去掉纯数字前导 0，避免第 08 步去 0 后主键漂移。
+--   子件按 S001 到 S016 匹配。物料号使用第 01 步已经写好的源表值。
 --   S007、S011 截成 40 位，备注截成 400 位，对齐 LeanFine 列长。
 -- 涉及库表：
 --   LeanFine_Pord.dbo.PP_SapEcnSub / PP_SapEcn
@@ -28,33 +28,13 @@ GO
     (
         PARTITION BY
             ISNULL([D_SAP_ZPABD_S001], N''),
-            ISNULL(CASE
-                WHEN NULLIF([D_SAP_ZPABD_S002], N'') IS NOT NULL
-                 AND PATINDEX(N'%[^0-9]%', [D_SAP_ZPABD_S002]) = 0
-                THEN CAST(CONVERT(bigint, [D_SAP_ZPABD_S002]) AS nvarchar(50))
-                ELSE [D_SAP_ZPABD_S002]
-            END, N''),
-            ISNULL(CASE
-                WHEN NULLIF([D_SAP_ZPABD_S003], N'') IS NOT NULL
-                 AND PATINDEX(N'%[^0-9]%', [D_SAP_ZPABD_S003]) = 0
-                THEN CAST(CONVERT(bigint, [D_SAP_ZPABD_S003]) AS nvarchar(50))
-                ELSE [D_SAP_ZPABD_S003]
-            END, N''),
-            ISNULL(CASE
-                WHEN NULLIF([D_SAP_ZPABD_S004], N'') IS NOT NULL
-                 AND PATINDEX(N'%[^0-9]%', [D_SAP_ZPABD_S004]) = 0
-                THEN CAST(CONVERT(bigint, [D_SAP_ZPABD_S004]) AS nvarchar(50))
-                ELSE [D_SAP_ZPABD_S004]
-            END, N''),
+            ISNULL([D_SAP_ZPABD_S002], N''),
+            ISNULL([D_SAP_ZPABD_S003], N''),
+            ISNULL([D_SAP_ZPABD_S004], N''),
             ISNULL([D_SAP_ZPABD_S005], N''),
             ISNULL([D_SAP_ZPABD_S006], N''),
             LEFT(ISNULL([D_SAP_ZPABD_S007], N''), 40),
-            ISNULL(CASE
-                WHEN NULLIF([D_SAP_ZPABD_S008], N'') IS NOT NULL
-                 AND PATINDEX(N'%[^0-9]%', [D_SAP_ZPABD_S008]) = 0
-                THEN CAST(CONVERT(bigint, [D_SAP_ZPABD_S008]) AS nvarchar(50))
-                ELSE [D_SAP_ZPABD_S008]
-            END, N''),
+            ISNULL([D_SAP_ZPABD_S008], N''),
             ISNULL([D_SAP_ZPABD_S009], N''),
             ISNULL([D_SAP_ZPABD_S010], N''),
             LEFT(ISNULL([D_SAP_ZPABD_S011], N''), 40),
@@ -81,33 +61,13 @@ BEGIN TRY
         SELECT
             src0.[GUID],
             ISNULL(src0.[D_SAP_ZPABD_S001], N'') AS [D_SAP_ZPABD_S001],
-            ISNULL(CASE
-                WHEN NULLIF(src0.[D_SAP_ZPABD_S002], N'') IS NOT NULL
-                 AND PATINDEX(N'%[^0-9]%', src0.[D_SAP_ZPABD_S002]) = 0
-                THEN CAST(CONVERT(bigint, src0.[D_SAP_ZPABD_S002]) AS nvarchar(50))
-                ELSE src0.[D_SAP_ZPABD_S002]
-            END, N'') AS [D_SAP_ZPABD_S002],
-            ISNULL(CASE
-                WHEN NULLIF(src0.[D_SAP_ZPABD_S003], N'') IS NOT NULL
-                 AND PATINDEX(N'%[^0-9]%', src0.[D_SAP_ZPABD_S003]) = 0
-                THEN CAST(CONVERT(bigint, src0.[D_SAP_ZPABD_S003]) AS nvarchar(50))
-                ELSE src0.[D_SAP_ZPABD_S003]
-            END, N'') AS [D_SAP_ZPABD_S003],
-            ISNULL(CASE
-                WHEN NULLIF(src0.[D_SAP_ZPABD_S004], N'') IS NOT NULL
-                 AND PATINDEX(N'%[^0-9]%', src0.[D_SAP_ZPABD_S004]) = 0
-                THEN CAST(CONVERT(bigint, src0.[D_SAP_ZPABD_S004]) AS nvarchar(50))
-                ELSE src0.[D_SAP_ZPABD_S004]
-            END, N'') AS [D_SAP_ZPABD_S004],
+            ISNULL(src0.[D_SAP_ZPABD_S002], N'') AS [D_SAP_ZPABD_S002],
+            ISNULL(src0.[D_SAP_ZPABD_S003], N'') AS [D_SAP_ZPABD_S003],
+            ISNULL(src0.[D_SAP_ZPABD_S004], N'') AS [D_SAP_ZPABD_S004],
             ISNULL(src0.[D_SAP_ZPABD_S005], N'') AS [D_SAP_ZPABD_S005],
             ISNULL(src0.[D_SAP_ZPABD_S006], N'') AS [D_SAP_ZPABD_S006],
             LEFT(ISNULL(src0.[D_SAP_ZPABD_S007], N''), 40) AS [D_SAP_ZPABD_S007],
-            ISNULL(CASE
-                WHEN NULLIF(src0.[D_SAP_ZPABD_S008], N'') IS NOT NULL
-                 AND PATINDEX(N'%[^0-9]%', src0.[D_SAP_ZPABD_S008]) = 0
-                THEN CAST(CONVERT(bigint, src0.[D_SAP_ZPABD_S008]) AS nvarchar(50))
-                ELSE src0.[D_SAP_ZPABD_S008]
-            END, N'') AS [D_SAP_ZPABD_S008],
+            ISNULL(src0.[D_SAP_ZPABD_S008], N'') AS [D_SAP_ZPABD_S008],
             ISNULL(src0.[D_SAP_ZPABD_S009], N'') AS [D_SAP_ZPABD_S009],
             ISNULL(src0.[D_SAP_ZPABD_S010], N'') AS [D_SAP_ZPABD_S010],
             LEFT(ISNULL(src0.[D_SAP_ZPABD_S011], N''), 40) AS [D_SAP_ZPABD_S011],
@@ -127,33 +87,13 @@ BEGIN TRY
             (
                 PARTITION BY
                     ISNULL(src0.[D_SAP_ZPABD_S001], N''),
-                    ISNULL(CASE
-                        WHEN NULLIF(src0.[D_SAP_ZPABD_S002], N'') IS NOT NULL
-                         AND PATINDEX(N'%[^0-9]%', src0.[D_SAP_ZPABD_S002]) = 0
-                        THEN CAST(CONVERT(bigint, src0.[D_SAP_ZPABD_S002]) AS nvarchar(50))
-                        ELSE src0.[D_SAP_ZPABD_S002]
-                    END, N''),
-                    ISNULL(CASE
-                        WHEN NULLIF(src0.[D_SAP_ZPABD_S003], N'') IS NOT NULL
-                         AND PATINDEX(N'%[^0-9]%', src0.[D_SAP_ZPABD_S003]) = 0
-                        THEN CAST(CONVERT(bigint, src0.[D_SAP_ZPABD_S003]) AS nvarchar(50))
-                        ELSE src0.[D_SAP_ZPABD_S003]
-                    END, N''),
-                    ISNULL(CASE
-                        WHEN NULLIF(src0.[D_SAP_ZPABD_S004], N'') IS NOT NULL
-                         AND PATINDEX(N'%[^0-9]%', src0.[D_SAP_ZPABD_S004]) = 0
-                        THEN CAST(CONVERT(bigint, src0.[D_SAP_ZPABD_S004]) AS nvarchar(50))
-                        ELSE src0.[D_SAP_ZPABD_S004]
-                    END, N''),
+                    ISNULL(src0.[D_SAP_ZPABD_S002], N''),
+                    ISNULL(src0.[D_SAP_ZPABD_S003], N''),
+                    ISNULL(src0.[D_SAP_ZPABD_S004], N''),
                     ISNULL(src0.[D_SAP_ZPABD_S005], N''),
                     ISNULL(src0.[D_SAP_ZPABD_S006], N''),
                     LEFT(ISNULL(src0.[D_SAP_ZPABD_S007], N''), 40),
-                    ISNULL(CASE
-                        WHEN NULLIF(src0.[D_SAP_ZPABD_S008], N'') IS NOT NULL
-                         AND PATINDEX(N'%[^0-9]%', src0.[D_SAP_ZPABD_S008]) = 0
-                        THEN CAST(CONVERT(bigint, src0.[D_SAP_ZPABD_S008]) AS nvarchar(50))
-                        ELSE src0.[D_SAP_ZPABD_S008]
-                    END, N''),
+                    ISNULL(src0.[D_SAP_ZPABD_S008], N''),
                     ISNULL(src0.[D_SAP_ZPABD_S009], N''),
                     ISNULL(src0.[D_SAP_ZPABD_S010], N''),
                     LEFT(ISNULL(src0.[D_SAP_ZPABD_S011], N''), 40),
@@ -174,33 +114,13 @@ BEGIN TRY
         WHERE rn = 1
     ) AS src
         ON ISNULL(dest.[D_SAP_ZPABD_S001], N'') = src.[D_SAP_ZPABD_S001]
-       AND ISNULL(CASE
-                WHEN NULLIF(dest.[D_SAP_ZPABD_S002], N'') IS NOT NULL
-                 AND PATINDEX(N'%[^0-9]%', dest.[D_SAP_ZPABD_S002]) = 0
-                THEN CAST(CONVERT(bigint, dest.[D_SAP_ZPABD_S002]) AS nvarchar(50))
-                ELSE dest.[D_SAP_ZPABD_S002]
-            END, N'') = src.[D_SAP_ZPABD_S002]
-       AND ISNULL(CASE
-                WHEN NULLIF(dest.[D_SAP_ZPABD_S003], N'') IS NOT NULL
-                 AND PATINDEX(N'%[^0-9]%', dest.[D_SAP_ZPABD_S003]) = 0
-                THEN CAST(CONVERT(bigint, dest.[D_SAP_ZPABD_S003]) AS nvarchar(50))
-                ELSE dest.[D_SAP_ZPABD_S003]
-            END, N'') = src.[D_SAP_ZPABD_S003]
-       AND ISNULL(CASE
-                WHEN NULLIF(dest.[D_SAP_ZPABD_S004], N'') IS NOT NULL
-                 AND PATINDEX(N'%[^0-9]%', dest.[D_SAP_ZPABD_S004]) = 0
-                THEN CAST(CONVERT(bigint, dest.[D_SAP_ZPABD_S004]) AS nvarchar(50))
-                ELSE dest.[D_SAP_ZPABD_S004]
-            END, N'') = src.[D_SAP_ZPABD_S004]
+       AND ISNULL(dest.[D_SAP_ZPABD_S002], N'') = src.[D_SAP_ZPABD_S002]
+       AND ISNULL(dest.[D_SAP_ZPABD_S003], N'') = src.[D_SAP_ZPABD_S003]
+       AND ISNULL(dest.[D_SAP_ZPABD_S004], N'') = src.[D_SAP_ZPABD_S004]
        AND ISNULL(dest.[D_SAP_ZPABD_S005], N'') = src.[D_SAP_ZPABD_S005]
        AND ISNULL(dest.[D_SAP_ZPABD_S006], N'') = src.[D_SAP_ZPABD_S006]
        AND LEFT(ISNULL(dest.[D_SAP_ZPABD_S007], N''), 40) = src.[D_SAP_ZPABD_S007]
-       AND ISNULL(CASE
-                WHEN NULLIF(dest.[D_SAP_ZPABD_S008], N'') IS NOT NULL
-                 AND PATINDEX(N'%[^0-9]%', dest.[D_SAP_ZPABD_S008]) = 0
-                THEN CAST(CONVERT(bigint, dest.[D_SAP_ZPABD_S008]) AS nvarchar(50))
-                ELSE dest.[D_SAP_ZPABD_S008]
-            END, N'') = src.[D_SAP_ZPABD_S008]
+       AND ISNULL(dest.[D_SAP_ZPABD_S008], N'') = src.[D_SAP_ZPABD_S008]
        AND ISNULL(dest.[D_SAP_ZPABD_S009], N'') = src.[D_SAP_ZPABD_S009]
        AND ISNULL(dest.[D_SAP_ZPABD_S010], N'') = src.[D_SAP_ZPABD_S010]
        AND LEFT(ISNULL(dest.[D_SAP_ZPABD_S011], N''), 40) = src.[D_SAP_ZPABD_S011]
@@ -253,7 +173,7 @@ BEGIN TRY
             N'', N'', N'', N'', N'', N'',
             0, 0, 0, 0, 0, 0,
             src.[isDelete], src.[Remark], src.[Creator], src.[CreateTime], src.[Modifier], src.[ModifyTime]
-        )
+        );
     PRINT N'04.01 PP_SapEcnSub MERGE：' + CAST(@@ROWCOUNT AS nvarchar(20)) + N' 行';
 
     COMMIT;
@@ -380,7 +300,7 @@ BEGIN TRY
             N'', N'', N'', N'', N'', N'',
             0, 0, 0, 0, 0, 0,
             src.[isDelete], src.[Remark], src.[Creator], src.[CreateTime], src.[Modifier], src.[ModifyTime]
-        )
+        );
     PRINT N'04.02 PP_SapEcn MERGE：' + CAST(@@ROWCOUNT AS nvarchar(20)) + N' 行';
 
     COMMIT;

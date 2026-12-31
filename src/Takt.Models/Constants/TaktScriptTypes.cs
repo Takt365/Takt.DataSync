@@ -17,7 +17,7 @@ namespace Takt.Models.Constants;
 /// </summary>
 /// <remarks>
 /// 库内编码：file=单个 SQL 文件，text=SQL 语句。
-/// 单个 SQL 文件按 FileName 读取运行目录 scripts 中的原文。
+/// 单个 SQL 文件按 FileName 读写运行目录 scripts 中的原文。
 /// SQL 语句按 SqlText 读取表内原文。
 /// </remarks>
 public static class TaktScriptTypes
@@ -60,14 +60,11 @@ public static class TaktScriptTypes
     /// file 或 text。
     /// </returns>
     /// <remarks>
-    /// 空值按 SQL 语句处理，对应仅保存 SqlText 的当前行。
     /// 无法识别时抛出异常。
     /// </remarks>
     public static string Normalize(string? scriptType)
     {
         var value = (scriptType ?? string.Empty).Trim();
-        if (value.Length == 0)
-            return Text;
         if (string.Equals(value, File, StringComparison.OrdinalIgnoreCase)
             || string.Equals(value, FileName, StringComparison.OrdinalIgnoreCase))
             return File;
@@ -89,8 +86,6 @@ public static class TaktScriptTypes
     public static string DisplayName(string? scriptType)
     {
         var value = (scriptType ?? string.Empty).Trim();
-        if (value.Length == 0)
-            return TextName;
         if (string.Equals(value, File, StringComparison.OrdinalIgnoreCase)
             || string.Equals(value, FileName, StringComparison.OrdinalIgnoreCase))
             return FileName;

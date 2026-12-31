@@ -28,7 +28,7 @@ namespace Takt.Services.Implementations.Auth;
 /// SQL 脚本服务实现。
 /// </summary>
 /// <remarks>
-/// 单个 SQL 文件按 FileName 读取运行目录 scripts 原文。
+/// 单个 SQL 文件按 FileName 读写运行目录 scripts 原文。
 /// SQL 语句按 SqlText 原文写入，不做改写。
 /// </remarks>
 public sealed class TaktDataSyncScriptService : ITaktDataSyncScriptService
@@ -109,8 +109,10 @@ public sealed class TaktDataSyncScriptService : ITaktDataSyncScriptService
     /// </returns>
     public async Task<TaktDataSyncScriptDto> CreateDataSyncScriptAsync(TaktDataSyncScriptCreateDto dto)
     {
-        NormalizeWrite(dto);
+        PrepareWrite(dto);
         TaktDtoValidator.EnsureValid(dto);
+        await EnsureFileNameUniqueAsync(dto, null).ConfigureAwait(false);
+        PersistFileContent(dto);
         var entity = dto.Adapt<TaktDataSyncScript>();
         entity = await _repository.CreateAsync(entity).ConfigureAwait(false);
         return ToDto(entity, true);
@@ -127,16 +129,21 @@ public sealed class TaktDataSyncScriptService : ITaktDataSyncScriptService
     /// </returns>
     public async Task<TaktDataSyncScriptDto> UpdateDataSyncScriptAsync(TaktDataSyncScriptUpdateDto dto)
     {
-        NormalizeWrite(dto);
+        PrepareWrite(dto);
         TaktDtoValidator.EnsureValid(dto);
         var entity = await _repository.GetByIdAsync(dto.Id).ConfigureAwait(false)
             ?? throw new InvalidOperationException("ui.text.recorddoesnotexist.message");
+        await EnsureFileNameUniqueAsync(dto, dto.Id).ConfigureAwait(false);
+        var oldScriptType = entity.ScriptType;
+        var oldFileName = entity.FileName;
+        PersistFileContent(dto);
         var keptExtField = entity.ExtField;
         var keptRemark = entity.Remark;
         dto.Adapt(entity);
         entity.ExtField ??= keptExtField;
         entity.Remark ??= keptRemark;
         await _repository.UpdateAsync(entity).ConfigureAwait(false);
+        await RemoveUnusedFileAsync(oldScriptType, oldFileName, dto).ConfigureAwait(false);
         return ToDto(entity, true);
     }
 
@@ -235,19 +242,88 @@ public sealed class TaktDataSyncScriptService : ITaktDataSyncScriptService
     /// <param name="dto">
     /// 新增或更新传输对象。
     /// </param>
-    private static void NormalizeWrite(TaktDataSyncScriptCreateDto dto)
+    private static void PrepareWrite(TaktDataSyncScriptCreateDto dto)
     {
         dto.ScriptType = TaktScriptTypes.Normalize(dto.ScriptType);
         if (TaktScriptTypes.IsFile(dto.ScriptType))
         {
-            dto.FileName = Path.GetFileName((dto.FileName ?? string.Empty).Trim());
-            dto.SqlText = string.Empty;
-            _ = TaktScriptFiles.ReadFile(dto.FileName);
+            dto.FileName = TaktScriptFiles.NormalizeFileName(dto.FileName);
+            dto.SqlText ??= string.Empty;
             return;
         }
 
         dto.FileName = string.Empty;
         dto.SqlText ??= string.Empty;
+    }
+
+    /// <summary>
+    /// 单个 SQL 文件把原文写入运行目录 scripts，表内 SqlText 置空。
+    /// </summary>
+    /// <param name="dto">
+    /// 新增或更新传输对象。
+    /// </param>
+    private static void PersistFileContent(TaktDataSyncScriptCreateDto dto)
+    {
+        if (!TaktScriptTypes.IsFile(dto.ScriptType))
+            return;
+
+        TaktScriptFiles.WriteFile(dto.FileName, dto.SqlText);
+        dto.SqlText = string.Empty;
+    }
+
+    /// <summary>
+    /// 校验单个 SQL 文件名未被其他脚本占用。
+    /// </summary>
+    /// <param name="dto">
+    /// 新增或更新传输对象。
+    /// </param>
+    /// <param name="excludeId">
+    /// 更新时排除当前行；新增时为 null。
+    /// </param>
+    private async Task EnsureFileNameUniqueAsync(TaktDataSyncScriptCreateDto dto, long? excludeId)
+    {
+        if (!TaktScriptTypes.IsFile(dto.ScriptType))
+            return;
+
+        var fileName = dto.FileName;
+        var rows = await _repository.GetListAsync(x => x.FileName == fileName).ConfigureAwait(false);
+        if (rows.Any(row => TaktScriptTypes.IsFile(row.ScriptType)
+            && (excludeId is null || row.Id != excludeId.Value)))
+            throw new InvalidOperationException("ui.text.sqlfilenamealreadyexists.message" + fileName);
+    }
+
+    /// <summary>
+    /// 文件名变更或改成 SQL 语句后，删除不再被占用的旧文件。
+    /// </summary>
+    /// <param name="oldScriptType">
+    /// 更新前的脚本类型。
+    /// </param>
+    /// <param name="oldFileName">
+    /// 更新前的文件名。
+    /// </param>
+    /// <param name="dto">
+    /// 更新后的传输对象。
+    /// </param>
+    private async Task RemoveUnusedFileAsync(string? oldScriptType, string? oldFileName, TaktDataSyncScriptCreateDto dto)
+    {
+        if (!TaktScriptTypes.IsFile(oldScriptType) || TaktStringHelper.IsNullOrWhiteSpace(oldFileName))
+            return;
+        if (TaktScriptTypes.IsFile(dto.ScriptType)
+            && string.Equals(oldFileName, dto.FileName, StringComparison.OrdinalIgnoreCase))
+            return;
+
+        var rows = await _repository.GetListAsync(x => x.FileName == oldFileName).ConfigureAwait(false);
+        if (rows.Any(row => TaktScriptTypes.IsFile(row.ScriptType)))
+            return;
+
+        var path = TaktScriptFiles.ResolvePath(oldFileName);
+        var folder = Path.GetFullPath(TaktScriptFiles.FolderPath)
+            .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
+            + Path.DirectorySeparatorChar;
+        if (!path.StartsWith(folder, StringComparison.OrdinalIgnoreCase) || !File.Exists(path))
+            return;
+
+        File.Delete(path);
     }
 
     /// <summary>
@@ -265,26 +341,12 @@ public sealed class TaktDataSyncScriptService : ITaktDataSyncScriptService
     private static TaktDataSyncScriptDto ToDto(TaktDataSyncScript entity, bool throwOnMissingFile)
     {
         var dto = entity.Adapt<TaktDataSyncScriptDto>();
-        var storedFileName = entity.FileName ?? string.Empty;
-        var storedType = TaktScriptTypes.Normalize(entity.ScriptType);
-        var fileName = TaktScriptFiles.ResolveFileName(storedType, storedFileName, entity.ScriptName);
-        if (!TaktStringHelper.IsNullOrWhiteSpace(fileName))
-        {
-            dto.ScriptType = TaktScriptTypes.File;
-            dto.FileName = fileName;
-            if (TaktStringHelper.IsNullOrWhiteSpace(storedFileName))
-                dto.SortOrder = TaktScriptFiles.ReadSortOrder(fileName, dto.SortOrder);
-        }
-        else
-        {
-            dto.ScriptType = storedType;
-            dto.FileName = storedFileName;
-        }
-
+        dto.ScriptType = TaktScriptTypes.Normalize(entity.ScriptType);
+        dto.FileName = entity.FileName ?? string.Empty;
         dto.ScriptTypeName = TaktScriptTypes.DisplayName(dto.ScriptType);
         try
         {
-            dto.SqlText = TaktScriptFiles.ReadOriginal(dto.ScriptType, dto.FileName, entity.SqlText, entity.ScriptName);
+            dto.SqlText = TaktScriptFiles.ReadOriginal(dto.ScriptType, dto.FileName, entity.SqlText);
         }
         catch (Exception ex) when (!throwOnMissingFile)
         {

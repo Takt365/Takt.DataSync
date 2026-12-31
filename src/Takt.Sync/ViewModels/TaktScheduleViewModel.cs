@@ -4,7 +4,7 @@
 // 文件名称：TaktScheduleViewModel.cs
 // 创建时间：2026-12-29
 // 创建人：Takt365(Cursor AI)
-// 功能描述：定时任务启停、手工执行与执行日志。
+// 功能描述：定时任务启停、手工执行与脚本日志。
 //
 // 版权信息：Copyright (c) 2026 Takt All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -32,17 +32,17 @@ namespace Takt.Sync.ViewModels;
 public partial class TaktScheduleViewModel : ObservableObject
 {
     private readonly ITaktScriptRunService _runService;
-    private readonly ITaktDataSyncRunLogService _runLogs;
+    private readonly ITaktDataSyncScriptLogService _scriptLogs;
     private readonly ITaktAppStatusService _status;
     private readonly TaktHangfireScheduler _scheduler;
     private readonly ITaktRbacService _rbac;
     private readonly ITaktDialogService _dialogs;
-    private readonly List<string> _executionLogsAll = [];
+    private readonly List<string> _scriptLogsAll = [];
 
     /// <summary>
-    /// 执行日志分页。
+    /// 脚本日志分页。
     /// </summary>
-    public TaktPagedSource<string> ExecutionLogs { get; } = new();
+    public TaktPagedSource<string> ScriptLogs { get; } = new();
 
     /// <summary>
     /// 共享数据库连接。
@@ -142,8 +142,8 @@ public partial class TaktScheduleViewModel : ObservableObject
     /// <param name="runService">
     /// 脚本执行服务。
     /// </param>
-    /// <param name="runLogs">
-    /// 执行日志服务。
+    /// <param name="scriptLogs">
+    /// 脚本日志服务。
     /// </param>
     /// <param name="status">
     /// 状态栏。
@@ -162,7 +162,7 @@ public partial class TaktScheduleViewModel : ObservableObject
     /// </param>
     public TaktScheduleViewModel(
         ITaktScriptRunService runService,
-        ITaktDataSyncRunLogService runLogs,
+        ITaktDataSyncScriptLogService scriptLogs,
         ITaktAppStatusService status,
         TaktHangfireScheduler scheduler,
         ITaktRbacService rbac,
@@ -170,7 +170,7 @@ public partial class TaktScheduleViewModel : ObservableObject
         TaktDbConnectionViewModel connection)
     {
         _runService = runService;
-        _runLogs = runLogs;
+        _scriptLogs = scriptLogs;
         _status = status;
         _scheduler = scheduler;
         _rbac = rbac;
@@ -200,19 +200,19 @@ public partial class TaktScheduleViewModel : ObservableObject
     }
 
     /// <summary>
-    /// 追加一条执行日志到当前列表。
+    /// 追加一条脚本日志到当前列表。
     /// </summary>
     /// <param name="row">
-    /// 执行日志。
+    /// 脚本日志。
     /// </param>
-    public void AppendRunLog(TaktDataSyncRunLogDto row)
+    public void AppendScriptLog(TaktDataSyncScriptLogDto row)
     {
         var line = row.StartedAt.ToString("yyyy-MM-dd HH:mm:ss")
             + "  " + row.ScriptName
-            + "  " + TaktLocalizer.T(row.OperStatusText)
+            + "  " + row.OperStatusText
             + "  " + row.AffectedRows
-            + "  " + TaktLocalizer.T(row.Message);
-        _executionLogsAll.Insert(0, line);
+            + "  " + row.Message;
+        _scriptLogsAll.Insert(0, line);
         ApplyLogFilter();
     }
 
@@ -275,7 +275,7 @@ public partial class TaktScheduleViewModel : ObservableObject
             ShowScheduleMessage("ui.text.scriptrunning.status");
             var rows = await _runService.RunEnabledScriptsAsync("manual");
             foreach (var row in rows)
-                AppendRunLog(row);
+                AppendScriptLog(row);
             if (rows.Count == 0)
             {
                 ShowScheduleMessage("ui.text.noenabledscript.empty");
@@ -297,7 +297,7 @@ public partial class TaktScheduleViewModel : ObservableObject
     }
 
     /// <summary>
-    /// 查询执行日志。
+    /// 查询脚本日志。
     /// </summary>
     [RelayCommand]
     private async Task QueryLogsAsync()
@@ -312,7 +312,7 @@ public partial class TaktScheduleViewModel : ObservableObject
     }
 
     /// <summary>
-    /// 重置执行日志查询。
+    /// 重置脚本日志查询。
     /// </summary>
     [RelayCommand]
     private async Task ResetLogsAsync()
@@ -322,32 +322,32 @@ public partial class TaktScheduleViewModel : ObservableObject
     }
 
     /// <summary>
-    /// 刷新执行日志。
+    /// 刷新脚本日志。
     /// </summary>
     [RelayCommand]
     private async Task ReloadLogsAsync()
         => await ReloadLogsCoreAsync();
 
     /// <summary>
-    /// 读取最近执行日志。
+    /// 读取最近脚本日志。
     /// </summary>
     private async Task ReloadLogsCoreAsync()
     {
-        var rows = (await _runLogs.GetDataSyncRunLogListAsync(new TaktDataSyncRunLogQueryDto
+        var rows = (await _scriptLogs.GetDataSyncScriptLogListAsync(new TaktDataSyncScriptLogQueryDto
         {
             Keyword = LogKeyword,
             PageIndex = 1,
             PageSize = 200
         })).Items;
-        _executionLogsAll.Clear();
+        _scriptLogsAll.Clear();
         foreach (var row in rows)
         {
-            _executionLogsAll.Add(
+            _scriptLogsAll.Add(
                 row.StartedAt.ToString("yyyy-MM-dd HH:mm:ss")
                 + "  " + row.ScriptName
-                + "  " + TaktLocalizer.T(row.OperStatusText)
+                + "  " + row.OperStatusText
                 + "  " + row.AffectedRows
-                + "  " + TaktLocalizer.T(row.Message));
+                + "  " + row.Message);
         }
 
         ApplyLogFilter();
@@ -360,8 +360,8 @@ public partial class TaktScheduleViewModel : ObservableObject
     {
         var keyword = TaktKeyword.Normalize(LogKeyword);
         var rows = keyword.Length == 0
-            ? _executionLogsAll
-            : _executionLogsAll.Where(x => x.Contains(keyword, StringComparison.OrdinalIgnoreCase)).ToList();
-        ExecutionLogs.SetItems(rows);
+            ? _scriptLogsAll
+            : _scriptLogsAll.Where(x => x.Contains(keyword, StringComparison.OrdinalIgnoreCase)).ToList();
+        ScriptLogs.SetItems(rows);
     }
 }

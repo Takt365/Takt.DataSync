@@ -5,7 +5,7 @@
      文件名称：TaktScriptView.xaml
      创建时间：2026-12-29
      创建人：Takt365(Cursor AI)
-     功能描述：SQL 脚本页：查询、新增、编辑、删除、导入原文与手工执行。
+     功能描述：SQL 脚本页：查询、新增、编辑、删除、导入原文与手工执行。语句和单个文件都显示原文。
 
      版权信息：Copyright (c) 2026 Takt All rights reserved.
      免责声明：此软件使用 MIT License，作者不承担任何使用风险。

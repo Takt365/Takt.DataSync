@@ -20,7 +20,7 @@ namespace Takt.Models.Dtos.Auth;
 /// <remarks>
 /// 对应实体 TaktDataSyncScript，表 Takt_Wpf_DataSync_Script。
 /// ScriptType：file=单个 SQL 文件，text=SQL 语句。
-/// SqlText：读取后的原文。file 为文件原文，text 为语句原文。
+/// SqlText：读取后的原文。file 为文件原文，text 为语句原文。保存 file 时把原文写回文件。
 /// IsEnabled：1=启用，0=停用。
 /// </remarks>
 public sealed class TaktDataSyncScriptDto

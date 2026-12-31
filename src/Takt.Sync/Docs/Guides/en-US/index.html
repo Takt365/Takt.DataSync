@@ -32,7 +32,7 @@
 <body>
   <header>
     <h1>Data Sync — Help</h1>
-    <p>Calculate takt · Balance the line · Stabilize production</p>
+    <p>Takt · Balance · Stability</p>
     <p>Store SQL as written. Run it on a Hangfire schedule through SqlSugar.</p>
   </header>
   <nav>
@@ -88,7 +88,7 @@
       <li>Every day at 07:00, run all currently enabled scripts in order.</li>
       <li>One run at a time.</li>
     </ul>
-    <p><strong>Logs</strong>: each run writes <code>Takt_Wpf_DataSync_RunLog</code> with the SQL snapshot, trigger, affected rows, and message. The message lists each <code>GO</code> batch, row count, and <code>PRINT</code> text.</p>
+    <p><strong>Logs</strong>: each run writes <code>Takt_Wpf_DataSync_ScriptLog</code> with the SQL snapshot, trigger, affected rows, and message. The message lists each <code>GO</code> batch, row count, and <code>PRINT</code> text.</p>
 
     <h2 id="config">Config files</h2>
     <table>

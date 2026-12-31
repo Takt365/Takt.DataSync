@@ -4,7 +4,7 @@
 // 文件名称：TaktScriptRunService.cs
 // 创建时间：2026-12-29
 // 创建人：Takt365(Cursor AI)
-// 功能描述：按原文执行 SQL 脚本并写执行日志。
+// 功能描述：按原文执行 SQL 脚本并写脚本日志。
 //
 // 版权信息：Copyright (c) 2026 Takt All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -27,13 +27,13 @@ namespace Takt.Services.Implementations.Biz;
 /// <remarks>
 /// 单个 SQL 文件先按 FileName 或脚本名称读取运行目录 scripts 原文，再交给 SqlSugar 执行。
 /// SQL 语句按表内 SqlText 原文执行。SELECT 与 WITH 取结果行数，其余语句取受影响行数。
-/// 执行日志写入各批步骤、行数和 PRINT。
+/// 脚本日志写入各批步骤、行数和 PRINT。
 /// 同一时刻只允许一次执行。
 /// </remarks>
 public sealed class TaktScriptRunService : ITaktScriptRunService
 {
     private readonly ITaktDataSyncScriptService _scripts;
-    private readonly ITaktDataSyncRunLogService _runLogs;
+    private readonly ITaktDataSyncScriptLogService _scriptLogs;
     private readonly ITaktDbContext _dbContext;
     private readonly object _gate = new();
     private bool _running;
@@ -44,19 +44,19 @@ public sealed class TaktScriptRunService : ITaktScriptRunService
     /// <param name="scripts">
     /// 脚本服务。
     /// </param>
-    /// <param name="runLogs">
-    /// 执行日志服务。
+    /// <param name="scriptLogs">
+    /// 脚本日志服务。
     /// </param>
     /// <param name="dbContext">
     /// 数据上下文。
     /// </param>
     public TaktScriptRunService(
         ITaktDataSyncScriptService scripts,
-        ITaktDataSyncRunLogService runLogs,
+        ITaktDataSyncScriptLogService scriptLogs,
         ITaktDbContext dbContext)
     {
         _scripts = scripts ?? throw new ArgumentNullException(nameof(scripts));
-        _runLogs = runLogs ?? throw new ArgumentNullException(nameof(runLogs));
+        _scriptLogs = scriptLogs ?? throw new ArgumentNullException(nameof(scriptLogs));
         _dbContext = dbContext ?? throw new ArgumentNullException(nameof(dbContext));
     }
 
@@ -82,9 +82,9 @@ public sealed class TaktScriptRunService : ITaktScriptRunService
     /// schedule 或 manual。
     /// </param>
     /// <returns>
-    /// 本次执行日志。
+    /// 本次脚本日志。
     /// </returns>
-    public async Task<TaktDataSyncRunLogDto> RunScriptAsync(long scriptId, string triggerKind)
+    public async Task<TaktDataSyncScriptLogDto> RunScriptAsync(long scriptId, string triggerKind)
     {
         Enter();
         try
@@ -106,15 +106,15 @@ public sealed class TaktScriptRunService : ITaktScriptRunService
     /// schedule 或 manual。
     /// </param>
     /// <returns>
-    /// 本次执行日志。
+    /// 本次脚本日志。
     /// </returns>
-    public async Task<IReadOnlyList<TaktDataSyncRunLogDto>> RunEnabledScriptsAsync(string triggerKind)
+    public async Task<IReadOnlyList<TaktDataSyncScriptLogDto>> RunEnabledScriptsAsync(string triggerKind)
     {
         Enter();
         try
         {
             var scripts = await _scripts.GetEnabledScriptsAsync().ConfigureAwait(false);
-            var results = new List<TaktDataSyncRunLogDto>();
+            var results = new List<TaktDataSyncScriptLogDto>();
             foreach (var script in scripts)
                 results.Add(await ExecuteOneAsync(script, triggerKind).ConfigureAwait(false));
             return results;
@@ -135,9 +135,9 @@ public sealed class TaktScriptRunService : ITaktScriptRunService
     /// schedule 或 manual。
     /// </param>
     /// <returns>
-    /// 本次执行日志。
+    /// 本次脚本日志。
     /// </returns>
-    private async Task<TaktDataSyncRunLogDto> ExecuteOneAsync(TaktDataSyncScriptDto script, string triggerKind)
+    private async Task<TaktDataSyncScriptLogDto> ExecuteOneAsync(TaktDataSyncScriptDto script, string triggerKind)
     {
         var started = DateTime.Now;
         var watch = Stopwatch.StartNew();
@@ -147,7 +147,7 @@ public sealed class TaktScriptRunService : ITaktScriptRunService
         var sqlText = string.Empty;
         try
         {
-            sqlText = TaktScriptFiles.ReadOriginal(script.ScriptType, script.FileName, script.SqlText, script.ScriptName);
+            sqlText = TaktScriptFiles.ReadOriginal(script.ScriptType, script.FileName, script.SqlText);
             var executed = _dbContext.ExecuteScript(sqlText);
             affected = executed.AffectedRows;
             success = true;
@@ -164,7 +164,7 @@ public sealed class TaktScriptRunService : ITaktScriptRunService
         }
 
         watch.Stop();
-        return await _runLogs.CreateDataSyncRunLogAsync(new TaktDataSyncRunLogCreateDto
+        return await _scriptLogs.CreateDataSyncScriptLogAsync(new TaktDataSyncScriptLogCreateDto
         {
             ScriptId = script.Id,
             ScriptName = script.ScriptName,

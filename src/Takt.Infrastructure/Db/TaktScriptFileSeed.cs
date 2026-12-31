@@ -25,7 +25,9 @@ namespace Takt.Infrastructure.Db;
 /// <remarks>
 /// 脚本目录为运行目录下的 scripts。
 /// 种子行为单个 SQL 文件：保存 FileName，不把文件内容写入 SqlText。
+/// 文件头没有执行顺序时排序号为 0。
 /// 文件名以 00- 开头的合并脚本写入后默认停用，避免与 01 到 12 分脚本重复执行。
+/// 运行目录已删除的脚本由 SeedScripts 停用。
 /// </remarks>
 internal static class TaktScriptFileSeed
 {
@@ -69,6 +71,7 @@ internal static class TaktScriptFileSeed
             }
 
             var fileName = Path.GetFileName(file);
+            var sortText = TaktScriptFiles.ReadHeaderValue(text, "执行顺序");
             rows.Add(new TaktDataSyncScript
             {
                 ScriptName = TaktScriptFiles.ReadHeaderValue(text, "脚本名称") ?? Path.GetFileNameWithoutExtension(file),
@@ -76,7 +79,7 @@ internal static class TaktScriptFileSeed
                 FileName = fileName,
                 SqlText = string.Empty,
                 Cron = string.Empty,
-                SortOrder = TaktScriptFiles.ReadSortOrder(file, 0),
+                SortOrder = int.TryParse(sortText, out var sortOrder) ? sortOrder : 0,
                 IsEnabled = fileName.StartsWith("00-", StringComparison.OrdinalIgnoreCase) ? 0 : 1,
                 Remark = ReadRemark(text)
             });

@@ -29,6 +29,316 @@ public static class TaktEntityCatalog
     /// </summary>
     private static readonly TaktEntityText[] Texts =
     [
+        new("en-US", "entity.table.takt_wpf_datasync_loginlog", "Login log table", "Entity", "TaktDataSyncLoginLog"),
+        new("ja-JP", "entity.table.takt_wpf_datasync_loginlog", "ログインログテーブル", "Entity", "TaktDataSyncLoginLog"),
+        new("zh-CN", "entity.table.takt_wpf_datasync_loginlog", "登录日志表", "Entity", "TaktDataSyncLoginLog"),
+        new("zh-HK", "entity.table.takt_wpf_datasync_loginlog", "登入日誌表", "Entity", "TaktDataSyncLoginLog"),
+
+        new("en-US", "entity.field.takt_wpf_datasync_loginlog.usercode", "Login user", "Entity", "TaktDataSyncLoginLog.UserCode"),
+        new("ja-JP", "entity.field.takt_wpf_datasync_loginlog.usercode", "ログインユーザー", "Entity", "TaktDataSyncLoginLog.UserCode"),
+        new("zh-CN", "entity.field.takt_wpf_datasync_loginlog.usercode", "登录用户", "Entity", "TaktDataSyncLoginLog.UserCode"),
+        new("zh-HK", "entity.field.takt_wpf_datasync_loginlog.usercode", "登入用戶", "Entity", "TaktDataSyncLoginLog.UserCode"),
+
+        new("en-US", "entity.field.takt_wpf_datasync_loginlog.systemuser", "System user", "Entity", "TaktDataSyncLoginLog.SystemUser"),
+        new("ja-JP", "entity.field.takt_wpf_datasync_loginlog.systemuser", "システムユーザー", "Entity", "TaktDataSyncLoginLog.SystemUser"),
+        new("zh-CN", "entity.field.takt_wpf_datasync_loginlog.systemuser", "系统用户", "Entity", "TaktDataSyncLoginLog.SystemUser"),
+        new("zh-HK", "entity.field.takt_wpf_datasync_loginlog.systemuser", "系統用戶", "Entity", "TaktDataSyncLoginLog.SystemUser"),
+
+        new("en-US", "entity.field.takt_wpf_datasync_loginlog.logintype", "Login type", "Entity", "TaktDataSyncLoginLog.LoginType"),
+        new("ja-JP", "entity.field.takt_wpf_datasync_loginlog.logintype", "ログイン種別", "Entity", "TaktDataSyncLoginLog.LoginType"),
+        new("zh-CN", "entity.field.takt_wpf_datasync_loginlog.logintype", "登录类型", "Entity", "TaktDataSyncLoginLog.LoginType"),
+        new("zh-HK", "entity.field.takt_wpf_datasync_loginlog.logintype", "登入類型", "Entity", "TaktDataSyncLoginLog.LoginType"),
+
+        new("en-US", "entity.field.takt_wpf_datasync_loginlog.loginstatus", "Login result", "Entity", "TaktDataSyncLoginLog.LoginStatus"),
+        new("ja-JP", "entity.field.takt_wpf_datasync_loginlog.loginstatus", "ログイン結果", "Entity", "TaktDataSyncLoginLog.LoginStatus"),
+        new("zh-CN", "entity.field.takt_wpf_datasync_loginlog.loginstatus", "登录结果", "Entity", "TaktDataSyncLoginLog.LoginStatus"),
+        new("zh-HK", "entity.field.takt_wpf_datasync_loginlog.loginstatus", "登入結果", "Entity", "TaktDataSyncLoginLog.LoginStatus"),
+
+        new("en-US", "entity.field.takt_wpf_datasync_loginlog.loginmessage", "Login message", "Entity", "TaktDataSyncLoginLog.LoginMessage"),
+        new("ja-JP", "entity.field.takt_wpf_datasync_loginlog.loginmessage", "ログインメッセージ", "Entity", "TaktDataSyncLoginLog.LoginMessage"),
+        new("zh-CN", "entity.field.takt_wpf_datasync_loginlog.loginmessage", "登录消息", "Entity", "TaktDataSyncLoginLog.LoginMessage"),
+        new("zh-HK", "entity.field.takt_wpf_datasync_loginlog.loginmessage", "登入訊息", "Entity", "TaktDataSyncLoginLog.LoginMessage"),
+
+        new("en-US", "entity.field.takt_wpf_datasync_loginlog.loginip", "Login IP", "Entity", "TaktDataSyncLoginLog.LoginIp"),
+        new("ja-JP", "entity.field.takt_wpf_datasync_loginlog.loginip", "ログインIP", "Entity", "TaktDataSyncLoginLog.LoginIp"),
+        new("zh-CN", "entity.field.takt_wpf_datasync_loginlog.loginip", "登录 IP", "Entity", "TaktDataSyncLoginLog.LoginIp"),
+        new("zh-HK", "entity.field.takt_wpf_datasync_loginlog.loginip", "登入 IP", "Entity", "TaktDataSyncLoginLog.LoginIp"),
+
+        new("en-US", "entity.field.takt_wpf_datasync_loginlog.loginat", "Login time", "Entity", "TaktDataSyncLoginLog.LoginAt"),
+        new("ja-JP", "entity.field.takt_wpf_datasync_loginlog.loginat", "ログイン日時", "Entity", "TaktDataSyncLoginLog.LoginAt"),
+        new("zh-CN", "entity.field.takt_wpf_datasync_loginlog.loginat", "登录时间", "Entity", "TaktDataSyncLoginLog.LoginAt"),
+        new("zh-HK", "entity.field.takt_wpf_datasync_loginlog.loginat", "登入時間", "Entity", "TaktDataSyncLoginLog.LoginAt"),
+
+        new("en-US", "entity.field.takt_wpf_datasync_loginlog.logoutat", "Logout time", "Entity", "TaktDataSyncLoginLog.LogoutAt"),
+        new("ja-JP", "entity.field.takt_wpf_datasync_loginlog.logoutat", "ログアウト日時", "Entity", "TaktDataSyncLoginLog.LogoutAt"),
+        new("zh-CN", "entity.field.takt_wpf_datasync_loginlog.logoutat", "退出时间", "Entity", "TaktDataSyncLoginLog.LogoutAt"),
+        new("zh-HK", "entity.field.takt_wpf_datasync_loginlog.logoutat", "登出時間", "Entity", "TaktDataSyncLoginLog.LogoutAt"),
+
+        new("en-US", "entity.field.takt_wpf_datasync_loginlog.sessionid", "Session ID", "Entity", "TaktDataSyncLoginLog.SessionId"),
+        new("ja-JP", "entity.field.takt_wpf_datasync_loginlog.sessionid", "セッションID", "Entity", "TaktDataSyncLoginLog.SessionId"),
+        new("zh-CN", "entity.field.takt_wpf_datasync_loginlog.sessionid", "会话标识", "Entity", "TaktDataSyncLoginLog.SessionId"),
+        new("zh-HK", "entity.field.takt_wpf_datasync_loginlog.sessionid", "會話標識", "Entity", "TaktDataSyncLoginLog.SessionId"),
+
+        new("en-US", "entity.field.takt_wpf_datasync_loginlog.elapsedms", "Elapsed milliseconds", "Entity", "TaktDataSyncLoginLog.ElapsedMs"),
+        new("ja-JP", "entity.field.takt_wpf_datasync_loginlog.elapsedms", "所要時間（ミリ秒）", "Entity", "TaktDataSyncLoginLog.ElapsedMs"),
+        new("zh-CN", "entity.field.takt_wpf_datasync_loginlog.elapsedms", "耗时毫秒", "Entity", "TaktDataSyncLoginLog.ElapsedMs"),
+        new("zh-HK", "entity.field.takt_wpf_datasync_loginlog.elapsedms", "耗時毫秒", "Entity", "TaktDataSyncLoginLog.ElapsedMs"),
+
+        new("en-US", "entity.field.takt_wpf_datasync_loginlog.hostname", "Host name", "Entity", "TaktDataSyncLoginLog.HostName"),
+        new("ja-JP", "entity.field.takt_wpf_datasync_loginlog.hostname", "ホスト名", "Entity", "TaktDataSyncLoginLog.HostName"),
+        new("zh-CN", "entity.field.takt_wpf_datasync_loginlog.hostname", "主机名", "Entity", "TaktDataSyncLoginLog.HostName"),
+        new("zh-HK", "entity.field.takt_wpf_datasync_loginlog.hostname", "主機名", "Entity", "TaktDataSyncLoginLog.HostName"),
+
+        new("en-US", "entity.field.takt_wpf_datasync_loginlog.macaddr", "MAC address", "Entity", "TaktDataSyncLoginLog.MacAddr"),
+        new("ja-JP", "entity.field.takt_wpf_datasync_loginlog.macaddr", "MACアドレス", "Entity", "TaktDataSyncLoginLog.MacAddr"),
+        new("zh-CN", "entity.field.takt_wpf_datasync_loginlog.macaddr", "MAC 地址", "Entity", "TaktDataSyncLoginLog.MacAddr"),
+        new("zh-HK", "entity.field.takt_wpf_datasync_loginlog.macaddr", "MAC 地址", "Entity", "TaktDataSyncLoginLog.MacAddr"),
+
+        new("en-US", "entity.field.takt_wpf_datasync_loginlog.cpuid", "CPUID", "Entity", "TaktDataSyncLoginLog.CpuId"),
+        new("ja-JP", "entity.field.takt_wpf_datasync_loginlog.cpuid", "CPUID", "Entity", "TaktDataSyncLoginLog.CpuId"),
+        new("zh-CN", "entity.field.takt_wpf_datasync_loginlog.cpuid", "CPUID", "Entity", "TaktDataSyncLoginLog.CpuId"),
+        new("zh-HK", "entity.field.takt_wpf_datasync_loginlog.cpuid", "CPUID", "Entity", "TaktDataSyncLoginLog.CpuId"),
+
+        new("en-US", "entity.field.takt_wpf_datasync_loginlog.machinename", "Machine name", "Entity", "TaktDataSyncLoginLog.MachineName"),
+        new("ja-JP", "entity.field.takt_wpf_datasync_loginlog.machinename", "マシン名", "Entity", "TaktDataSyncLoginLog.MachineName"),
+        new("zh-CN", "entity.field.takt_wpf_datasync_loginlog.machinename", "机器名", "Entity", "TaktDataSyncLoginLog.MachineName"),
+        new("zh-HK", "entity.field.takt_wpf_datasync_loginlog.machinename", "機器名", "Entity", "TaktDataSyncLoginLog.MachineName"),
+
+        new("en-US", "entity.field.takt_wpf_datasync_loginlog.systeminfo", "Operating system", "Entity", "TaktDataSyncLoginLog.SystemInfo"),
+        new("ja-JP", "entity.field.takt_wpf_datasync_loginlog.systeminfo", "オペレーティングシステム", "Entity", "TaktDataSyncLoginLog.SystemInfo"),
+        new("zh-CN", "entity.field.takt_wpf_datasync_loginlog.systeminfo", "操作系统", "Entity", "TaktDataSyncLoginLog.SystemInfo"),
+        new("zh-HK", "entity.field.takt_wpf_datasync_loginlog.systeminfo", "作業系統", "Entity", "TaktDataSyncLoginLog.SystemInfo"),
+
+        new("en-US", "entity.field.takt_wpf_datasync_loginlog.osuiculture", "System language", "Entity", "TaktDataSyncLoginLog.OsUiCulture"),
+        new("ja-JP", "entity.field.takt_wpf_datasync_loginlog.osuiculture", "システム言語", "Entity", "TaktDataSyncLoginLog.OsUiCulture"),
+        new("zh-CN", "entity.field.takt_wpf_datasync_loginlog.osuiculture", "系统语言", "Entity", "TaktDataSyncLoginLog.OsUiCulture"),
+        new("zh-HK", "entity.field.takt_wpf_datasync_loginlog.osuiculture", "系統語言", "Entity", "TaktDataSyncLoginLog.OsUiCulture"),
+
+        new("en-US", "entity.field.takt_wpf_datasync_loginlog.framework", "Framework", "Entity", "TaktDataSyncLoginLog.Framework"),
+        new("ja-JP", "entity.field.takt_wpf_datasync_loginlog.framework", "フレームワーク", "Entity", "TaktDataSyncLoginLog.Framework"),
+        new("zh-CN", "entity.field.takt_wpf_datasync_loginlog.framework", "运行框架", "Entity", "TaktDataSyncLoginLog.Framework"),
+        new("zh-HK", "entity.field.takt_wpf_datasync_loginlog.framework", "執行框架", "Entity", "TaktDataSyncLoginLog.Framework"),
+
+        new("en-US", "entity.field.takt_wpf_datasync_loginlog.appversion", "App version", "Entity", "TaktDataSyncLoginLog.AppVersion"),
+        new("ja-JP", "entity.field.takt_wpf_datasync_loginlog.appversion", "アプリバージョン", "Entity", "TaktDataSyncLoginLog.AppVersion"),
+        new("zh-CN", "entity.field.takt_wpf_datasync_loginlog.appversion", "程序版本", "Entity", "TaktDataSyncLoginLog.AppVersion"),
+        new("zh-HK", "entity.field.takt_wpf_datasync_loginlog.appversion", "程式版本", "Entity", "TaktDataSyncLoginLog.AppVersion"),
+
+        new("en-US", "entity.field.takt_wpf_datasync_loginlog.id", "Primary key ID", "Entity", "TaktDataSyncLoginLog.Id"),
+        new("ja-JP", "entity.field.takt_wpf_datasync_loginlog.id", "主キーID", "Entity", "TaktDataSyncLoginLog.Id"),
+        new("zh-CN", "entity.field.takt_wpf_datasync_loginlog.id", "主键 Id", "Entity", "TaktDataSyncLoginLog.Id"),
+        new("zh-HK", "entity.field.takt_wpf_datasync_loginlog.id", "主鍵 Id", "Entity", "TaktDataSyncLoginLog.Id"),
+
+        new("en-US", "entity.field.takt_wpf_datasync_loginlog.extfield", "Extra field", "Entity", "TaktDataSyncLoginLog.ExtField"),
+        new("ja-JP", "entity.field.takt_wpf_datasync_loginlog.extfield", "拡張フィールド", "Entity", "TaktDataSyncLoginLog.ExtField"),
+        new("zh-CN", "entity.field.takt_wpf_datasync_loginlog.extfield", "扩展字段", "Entity", "TaktDataSyncLoginLog.ExtField"),
+        new("zh-HK", "entity.field.takt_wpf_datasync_loginlog.extfield", "擴展欄位", "Entity", "TaktDataSyncLoginLog.ExtField"),
+
+        new("en-US", "entity.field.takt_wpf_datasync_loginlog.remark", "Remark", "Entity", "TaktDataSyncLoginLog.Remark"),
+        new("ja-JP", "entity.field.takt_wpf_datasync_loginlog.remark", "備考", "Entity", "TaktDataSyncLoginLog.Remark"),
+        new("zh-CN", "entity.field.takt_wpf_datasync_loginlog.remark", "备注", "Entity", "TaktDataSyncLoginLog.Remark"),
+        new("zh-HK", "entity.field.takt_wpf_datasync_loginlog.remark", "備註", "Entity", "TaktDataSyncLoginLog.Remark"),
+
+        new("en-US", "entity.field.takt_wpf_datasync_loginlog.createdby", "Creator", "Entity", "TaktDataSyncLoginLog.CreatedBy"),
+        new("ja-JP", "entity.field.takt_wpf_datasync_loginlog.createdby", "作成者", "Entity", "TaktDataSyncLoginLog.CreatedBy"),
+        new("zh-CN", "entity.field.takt_wpf_datasync_loginlog.createdby", "创建人", "Entity", "TaktDataSyncLoginLog.CreatedBy"),
+        new("zh-HK", "entity.field.takt_wpf_datasync_loginlog.createdby", "建立人", "Entity", "TaktDataSyncLoginLog.CreatedBy"),
+
+        new("en-US", "entity.field.takt_wpf_datasync_loginlog.createdipaddr", "Created IP", "Entity", "TaktDataSyncLoginLog.CreatedIpAddr"),
+        new("ja-JP", "entity.field.takt_wpf_datasync_loginlog.createdipaddr", "作成IP", "Entity", "TaktDataSyncLoginLog.CreatedIpAddr"),
+        new("zh-CN", "entity.field.takt_wpf_datasync_loginlog.createdipaddr", "创建 IP", "Entity", "TaktDataSyncLoginLog.CreatedIpAddr"),
+        new("zh-HK", "entity.field.takt_wpf_datasync_loginlog.createdipaddr", "建立 IP", "Entity", "TaktDataSyncLoginLog.CreatedIpAddr"),
+
+        new("en-US", "entity.field.takt_wpf_datasync_loginlog.createdat", "Creation Time", "Entity", "TaktDataSyncLoginLog.CreatedAt"),
+        new("ja-JP", "entity.field.takt_wpf_datasync_loginlog.createdat", "作成時間", "Entity", "TaktDataSyncLoginLog.CreatedAt"),
+        new("zh-CN", "entity.field.takt_wpf_datasync_loginlog.createdat", "创建时间", "Entity", "TaktDataSyncLoginLog.CreatedAt"),
+        new("zh-HK", "entity.field.takt_wpf_datasync_loginlog.createdat", "建立時間", "Entity", "TaktDataSyncLoginLog.CreatedAt"),
+
+        new("en-US", "entity.field.takt_wpf_datasync_loginlog.updatedby", "Updater", "Entity", "TaktDataSyncLoginLog.UpdatedBy"),
+        new("ja-JP", "entity.field.takt_wpf_datasync_loginlog.updatedby", "更新者", "Entity", "TaktDataSyncLoginLog.UpdatedBy"),
+        new("zh-CN", "entity.field.takt_wpf_datasync_loginlog.updatedby", "更新人", "Entity", "TaktDataSyncLoginLog.UpdatedBy"),
+        new("zh-HK", "entity.field.takt_wpf_datasync_loginlog.updatedby", "更新人", "Entity", "TaktDataSyncLoginLog.UpdatedBy"),
+
+        new("en-US", "entity.field.takt_wpf_datasync_loginlog.updatedipaddr", "Update IP", "Entity", "TaktDataSyncLoginLog.UpdatedIpAddr"),
+        new("ja-JP", "entity.field.takt_wpf_datasync_loginlog.updatedipaddr", "IPの更新", "Entity", "TaktDataSyncLoginLog.UpdatedIpAddr"),
+        new("zh-CN", "entity.field.takt_wpf_datasync_loginlog.updatedipaddr", "更新IP", "Entity", "TaktDataSyncLoginLog.UpdatedIpAddr"),
+        new("zh-HK", "entity.field.takt_wpf_datasync_loginlog.updatedipaddr", "更新IP", "Entity", "TaktDataSyncLoginLog.UpdatedIpAddr"),
+
+        new("en-US", "entity.field.takt_wpf_datasync_loginlog.updatedat", "Update time", "Entity", "TaktDataSyncLoginLog.UpdatedAt"),
+        new("ja-JP", "entity.field.takt_wpf_datasync_loginlog.updatedat", "更新時間", "Entity", "TaktDataSyncLoginLog.UpdatedAt"),
+        new("zh-CN", "entity.field.takt_wpf_datasync_loginlog.updatedat", "更新时间", "Entity", "TaktDataSyncLoginLog.UpdatedAt"),
+        new("zh-HK", "entity.field.takt_wpf_datasync_loginlog.updatedat", "更新時間", "Entity", "TaktDataSyncLoginLog.UpdatedAt"),
+
+        new("en-US", "entity.field.takt_wpf_datasync_loginlog.isdeleted", "Deleted", "Entity", "TaktDataSyncLoginLog.IsDeleted"),
+        new("ja-JP", "entity.field.takt_wpf_datasync_loginlog.isdeleted", "削除済み", "Entity", "TaktDataSyncLoginLog.IsDeleted"),
+        new("zh-CN", "entity.field.takt_wpf_datasync_loginlog.isdeleted", "是否删除", "Entity", "TaktDataSyncLoginLog.IsDeleted"),
+        new("zh-HK", "entity.field.takt_wpf_datasync_loginlog.isdeleted", "是否刪除", "Entity", "TaktDataSyncLoginLog.IsDeleted"),
+
+        new("en-US", "entity.field.takt_wpf_datasync_loginlog.deletedby", "Deleted by", "Entity", "TaktDataSyncLoginLog.DeletedBy"),
+        new("ja-JP", "entity.field.takt_wpf_datasync_loginlog.deletedby", "削除者", "Entity", "TaktDataSyncLoginLog.DeletedBy"),
+        new("zh-CN", "entity.field.takt_wpf_datasync_loginlog.deletedby", "删除人", "Entity", "TaktDataSyncLoginLog.DeletedBy"),
+        new("zh-HK", "entity.field.takt_wpf_datasync_loginlog.deletedby", "刪除人", "Entity", "TaktDataSyncLoginLog.DeletedBy"),
+
+        new("en-US", "entity.field.takt_wpf_datasync_loginlog.deletedipaddr", "Delete IP", "Entity", "TaktDataSyncLoginLog.DeletedIpAddr"),
+        new("ja-JP", "entity.field.takt_wpf_datasync_loginlog.deletedipaddr", "IPを削除する", "Entity", "TaktDataSyncLoginLog.DeletedIpAddr"),
+        new("zh-CN", "entity.field.takt_wpf_datasync_loginlog.deletedipaddr", "删除IP", "Entity", "TaktDataSyncLoginLog.DeletedIpAddr"),
+        new("zh-HK", "entity.field.takt_wpf_datasync_loginlog.deletedipaddr", "刪除IP", "Entity", "TaktDataSyncLoginLog.DeletedIpAddr"),
+
+        new("en-US", "entity.field.takt_wpf_datasync_loginlog.deletedat", "Delete time", "Entity", "TaktDataSyncLoginLog.DeletedAt"),
+        new("ja-JP", "entity.field.takt_wpf_datasync_loginlog.deletedat", "削除日時", "Entity", "TaktDataSyncLoginLog.DeletedAt"),
+        new("zh-CN", "entity.field.takt_wpf_datasync_loginlog.deletedat", "删除时间", "Entity", "TaktDataSyncLoginLog.DeletedAt"),
+        new("zh-HK", "entity.field.takt_wpf_datasync_loginlog.deletedat", "刪除時間", "Entity", "TaktDataSyncLoginLog.DeletedAt"),
+
+        new("en-US", "entity.table.takt_wpf_datasync_runlog", "Run log table", "Entity", "TaktDataSyncRunLog"),
+        new("ja-JP", "entity.table.takt_wpf_datasync_runlog", "実行ログテーブル", "Entity", "TaktDataSyncRunLog"),
+        new("zh-CN", "entity.table.takt_wpf_datasync_runlog", "执行日志表", "Entity", "TaktDataSyncRunLog"),
+        new("zh-HK", "entity.table.takt_wpf_datasync_runlog", "執行日誌表", "Entity", "TaktDataSyncRunLog"),
+
+        new("en-US", "entity.field.takt_wpf_datasync_runlog.loggedat", "Log time", "Entity", "TaktDataSyncRunLog.LoggedAt"),
+        new("ja-JP", "entity.field.takt_wpf_datasync_runlog.loggedat", "ログ日時", "Entity", "TaktDataSyncRunLog.LoggedAt"),
+        new("zh-CN", "entity.field.takt_wpf_datasync_runlog.loggedat", "日志时间", "Entity", "TaktDataSyncRunLog.LoggedAt"),
+        new("zh-HK", "entity.field.takt_wpf_datasync_runlog.loggedat", "日誌時間", "Entity", "TaktDataSyncRunLog.LoggedAt"),
+
+        new("en-US", "entity.field.takt_wpf_datasync_runlog.loglevel", "Log level", "Entity", "TaktDataSyncRunLog.LogLevel"),
+        new("ja-JP", "entity.field.takt_wpf_datasync_runlog.loglevel", "ログレベル", "Entity", "TaktDataSyncRunLog.LogLevel"),
+        new("zh-CN", "entity.field.takt_wpf_datasync_runlog.loglevel", "日志级别", "Entity", "TaktDataSyncRunLog.LogLevel"),
+        new("zh-HK", "entity.field.takt_wpf_datasync_runlog.loglevel", "日誌級別", "Entity", "TaktDataSyncRunLog.LogLevel"),
+
+        new("en-US", "entity.field.takt_wpf_datasync_runlog.logsource", "Log source", "Entity", "TaktDataSyncRunLog.LogSource"),
+        new("ja-JP", "entity.field.takt_wpf_datasync_runlog.logsource", "ログ出力元", "Entity", "TaktDataSyncRunLog.LogSource"),
+        new("zh-CN", "entity.field.takt_wpf_datasync_runlog.logsource", "日志来源", "Entity", "TaktDataSyncRunLog.LogSource"),
+        new("zh-HK", "entity.field.takt_wpf_datasync_runlog.logsource", "日誌來源", "Entity", "TaktDataSyncRunLog.LogSource"),
+
+        new("en-US", "entity.field.takt_wpf_datasync_runlog.logmessage", "Log content", "Entity", "TaktDataSyncRunLog.LogMessage"),
+        new("ja-JP", "entity.field.takt_wpf_datasync_runlog.logmessage", "ログ内容", "Entity", "TaktDataSyncRunLog.LogMessage"),
+        new("zh-CN", "entity.field.takt_wpf_datasync_runlog.logmessage", "日志内容", "Entity", "TaktDataSyncRunLog.LogMessage"),
+        new("zh-HK", "entity.field.takt_wpf_datasync_runlog.logmessage", "日誌內容", "Entity", "TaktDataSyncRunLog.LogMessage"),
+
+        new("en-US", "entity.field.takt_wpf_datasync_runlog.exceptiontext", "Exception", "Entity", "TaktDataSyncRunLog.ExceptionText"),
+        new("ja-JP", "entity.field.takt_wpf_datasync_runlog.exceptiontext", "例外情報", "Entity", "TaktDataSyncRunLog.ExceptionText"),
+        new("zh-CN", "entity.field.takt_wpf_datasync_runlog.exceptiontext", "异常信息", "Entity", "TaktDataSyncRunLog.ExceptionText"),
+        new("zh-HK", "entity.field.takt_wpf_datasync_runlog.exceptiontext", "異常資訊", "Entity", "TaktDataSyncRunLog.ExceptionText"),
+
+        new("en-US", "entity.field.takt_wpf_datasync_runlog.usercode", "Login user", "Entity", "TaktDataSyncRunLog.UserCode"),
+        new("ja-JP", "entity.field.takt_wpf_datasync_runlog.usercode", "ログインユーザー", "Entity", "TaktDataSyncRunLog.UserCode"),
+        new("zh-CN", "entity.field.takt_wpf_datasync_runlog.usercode", "登录用户", "Entity", "TaktDataSyncRunLog.UserCode"),
+        new("zh-HK", "entity.field.takt_wpf_datasync_runlog.usercode", "登入用戶", "Entity", "TaktDataSyncRunLog.UserCode"),
+
+        new("en-US", "entity.field.takt_wpf_datasync_runlog.sessionid", "Session ID", "Entity", "TaktDataSyncRunLog.SessionId"),
+        new("ja-JP", "entity.field.takt_wpf_datasync_runlog.sessionid", "セッションID", "Entity", "TaktDataSyncRunLog.SessionId"),
+        new("zh-CN", "entity.field.takt_wpf_datasync_runlog.sessionid", "会话标识", "Entity", "TaktDataSyncRunLog.SessionId"),
+        new("zh-HK", "entity.field.takt_wpf_datasync_runlog.sessionid", "會話標識", "Entity", "TaktDataSyncRunLog.SessionId"),
+
+        new("en-US", "entity.field.takt_wpf_datasync_runlog.processid", "Process ID", "Entity", "TaktDataSyncRunLog.ProcessId"),
+        new("ja-JP", "entity.field.takt_wpf_datasync_runlog.processid", "プロセスID", "Entity", "TaktDataSyncRunLog.ProcessId"),
+        new("zh-CN", "entity.field.takt_wpf_datasync_runlog.processid", "进程 ID", "Entity", "TaktDataSyncRunLog.ProcessId"),
+        new("zh-HK", "entity.field.takt_wpf_datasync_runlog.processid", "處理程序 ID", "Entity", "TaktDataSyncRunLog.ProcessId"),
+
+        new("en-US", "entity.field.takt_wpf_datasync_runlog.threadid", "Thread ID", "Entity", "TaktDataSyncRunLog.ThreadId"),
+        new("ja-JP", "entity.field.takt_wpf_datasync_runlog.threadid", "スレッドID", "Entity", "TaktDataSyncRunLog.ThreadId"),
+        new("zh-CN", "entity.field.takt_wpf_datasync_runlog.threadid", "线程 ID", "Entity", "TaktDataSyncRunLog.ThreadId"),
+        new("zh-HK", "entity.field.takt_wpf_datasync_runlog.threadid", "執行緒 ID", "Entity", "TaktDataSyncRunLog.ThreadId"),
+
+        new("en-US", "entity.field.takt_wpf_datasync_runlog.logip", "Local IP", "Entity", "TaktDataSyncRunLog.LogIp"),
+        new("ja-JP", "entity.field.takt_wpf_datasync_runlog.logip", "ローカルIP", "Entity", "TaktDataSyncRunLog.LogIp"),
+        new("zh-CN", "entity.field.takt_wpf_datasync_runlog.logip", "本机 IP", "Entity", "TaktDataSyncRunLog.LogIp"),
+        new("zh-HK", "entity.field.takt_wpf_datasync_runlog.logip", "本機 IP", "Entity", "TaktDataSyncRunLog.LogIp"),
+
+        new("en-US", "entity.field.takt_wpf_datasync_runlog.machinename", "Machine name", "Entity", "TaktDataSyncRunLog.MachineName"),
+        new("ja-JP", "entity.field.takt_wpf_datasync_runlog.machinename", "マシン名", "Entity", "TaktDataSyncRunLog.MachineName"),
+        new("zh-CN", "entity.field.takt_wpf_datasync_runlog.machinename", "机器名", "Entity", "TaktDataSyncRunLog.MachineName"),
+        new("zh-HK", "entity.field.takt_wpf_datasync_runlog.machinename", "機器名", "Entity", "TaktDataSyncRunLog.MachineName"),
+
+        new("en-US", "entity.field.takt_wpf_datasync_runlog.appversion", "App version", "Entity", "TaktDataSyncRunLog.AppVersion"),
+        new("ja-JP", "entity.field.takt_wpf_datasync_runlog.appversion", "アプリバージョン", "Entity", "TaktDataSyncRunLog.AppVersion"),
+        new("zh-CN", "entity.field.takt_wpf_datasync_runlog.appversion", "程序版本", "Entity", "TaktDataSyncRunLog.AppVersion"),
+        new("zh-HK", "entity.field.takt_wpf_datasync_runlog.appversion", "程式版本", "Entity", "TaktDataSyncRunLog.AppVersion"),
+
+        new("en-US", "entity.field.takt_wpf_datasync_runlog.id", "Primary key ID", "Entity", "TaktDataSyncRunLog.Id"),
+        new("ja-JP", "entity.field.takt_wpf_datasync_runlog.id", "主キーID", "Entity", "TaktDataSyncRunLog.Id"),
+        new("zh-CN", "entity.field.takt_wpf_datasync_runlog.id", "主键 Id", "Entity", "TaktDataSyncRunLog.Id"),
+        new("zh-HK", "entity.field.takt_wpf_datasync_runlog.id", "主鍵 Id", "Entity", "TaktDataSyncRunLog.Id"),
+
+        new("en-US", "entity.field.takt_wpf_datasync_runlog.extfield", "Extra field", "Entity", "TaktDataSyncRunLog.ExtField"),
+        new("ja-JP", "entity.field.takt_wpf_datasync_runlog.extfield", "拡張フィールド", "Entity", "TaktDataSyncRunLog.ExtField"),
+        new("zh-CN", "entity.field.takt_wpf_datasync_runlog.extfield", "扩展字段", "Entity", "TaktDataSyncRunLog.ExtField"),
+        new("zh-HK", "entity.field.takt_wpf_datasync_runlog.extfield", "擴展欄位", "Entity", "TaktDataSyncRunLog.ExtField"),
+
+        new("en-US", "entity.field.takt_wpf_datasync_runlog.remark", "Remark", "Entity", "TaktDataSyncRunLog.Remark"),
+        new("ja-JP", "entity.field.takt_wpf_datasync_runlog.remark", "備考", "Entity", "TaktDataSyncRunLog.Remark"),
+        new("zh-CN", "entity.field.takt_wpf_datasync_runlog.remark", "备注", "Entity", "TaktDataSyncRunLog.Remark"),
+        new("zh-HK", "entity.field.takt_wpf_datasync_runlog.remark", "備註", "Entity", "TaktDataSyncRunLog.Remark"),
+
+        new("en-US", "entity.field.takt_wpf_datasync_runlog.createdby", "Creator", "Entity", "TaktDataSyncRunLog.CreatedBy"),
+        new("ja-JP", "entity.field.takt_wpf_datasync_runlog.createdby", "作成者", "Entity", "TaktDataSyncRunLog.CreatedBy"),
+        new("zh-CN", "entity.field.takt_wpf_datasync_runlog.createdby", "创建人", "Entity", "TaktDataSyncRunLog.CreatedBy"),
+        new("zh-HK", "entity.field.takt_wpf_datasync_runlog.createdby", "建立人", "Entity", "TaktDataSyncRunLog.CreatedBy"),
+
+        new("en-US", "entity.field.takt_wpf_datasync_runlog.createdipaddr", "Created IP", "Entity", "TaktDataSyncRunLog.CreatedIpAddr"),
+        new("ja-JP", "entity.field.takt_wpf_datasync_runlog.createdipaddr", "作成IP", "Entity", "TaktDataSyncRunLog.CreatedIpAddr"),
+        new("zh-CN", "entity.field.takt_wpf_datasync_runlog.createdipaddr", "创建 IP", "Entity", "TaktDataSyncRunLog.CreatedIpAddr"),
+        new("zh-HK", "entity.field.takt_wpf_datasync_runlog.createdipaddr", "建立 IP", "Entity", "TaktDataSyncRunLog.CreatedIpAddr"),
+
+        new("en-US", "entity.field.takt_wpf_datasync_runlog.createdat", "Creation Time", "Entity", "TaktDataSyncRunLog.CreatedAt"),
+        new("ja-JP", "entity.field.takt_wpf_datasync_runlog.createdat", "作成時間", "Entity", "TaktDataSyncRunLog.CreatedAt"),
+        new("zh-CN", "entity.field.takt_wpf_datasync_runlog.createdat", "创建时间", "Entity", "TaktDataSyncRunLog.CreatedAt"),
+        new("zh-HK", "entity.field.takt_wpf_datasync_runlog.createdat", "建立時間", "Entity", "TaktDataSyncRunLog.CreatedAt"),
+
+        new("en-US", "entity.field.takt_wpf_datasync_runlog.updatedby", "Updater", "Entity", "TaktDataSyncRunLog.UpdatedBy"),
+        new("ja-JP", "entity.field.takt_wpf_datasync_runlog.updatedby", "更新者", "Entity", "TaktDataSyncRunLog.UpdatedBy"),
+        new("zh-CN", "entity.field.takt_wpf_datasync_runlog.updatedby", "更新人", "Entity", "TaktDataSyncRunLog.UpdatedBy"),
+        new("zh-HK", "entity.field.takt_wpf_datasync_runlog.updatedby", "更新人", "Entity", "TaktDataSyncRunLog.UpdatedBy"),
+
+        new("en-US", "entity.field.takt_wpf_datasync_runlog.updatedipaddr", "Update IP", "Entity", "TaktDataSyncRunLog.UpdatedIpAddr"),
+        new("ja-JP", "entity.field.takt_wpf_datasync_runlog.updatedipaddr", "IPの更新", "Entity", "TaktDataSyncRunLog.UpdatedIpAddr"),
+        new("zh-CN", "entity.field.takt_wpf_datasync_runlog.updatedipaddr", "更新IP", "Entity", "TaktDataSyncRunLog.UpdatedIpAddr"),
+        new("zh-HK", "entity.field.takt_wpf_datasync_runlog.updatedipaddr", "更新IP", "Entity", "TaktDataSyncRunLog.UpdatedIpAddr"),
+
+        new("en-US", "entity.field.takt_wpf_datasync_runlog.updatedat", "Update time", "Entity", "TaktDataSyncRunLog.UpdatedAt"),
+        new("ja-JP", "entity.field.takt_wpf_datasync_runlog.updatedat", "更新時間", "Entity", "TaktDataSyncRunLog.UpdatedAt"),
+        new("zh-CN", "entity.field.takt_wpf_datasync_runlog.updatedat", "更新时间", "Entity", "TaktDataSyncRunLog.UpdatedAt"),
+        new("zh-HK", "entity.field.takt_wpf_datasync_runlog.updatedat", "更新時間", "Entity", "TaktDataSyncRunLog.UpdatedAt"),
+
+        new("en-US", "entity.field.takt_wpf_datasync_runlog.isdeleted", "Deleted", "Entity", "TaktDataSyncRunLog.IsDeleted"),
+        new("ja-JP", "entity.field.takt_wpf_datasync_runlog.isdeleted", "削除済み", "Entity", "TaktDataSyncRunLog.IsDeleted"),
+        new("zh-CN", "entity.field.takt_wpf_datasync_runlog.isdeleted", "是否删除", "Entity", "TaktDataSyncRunLog.IsDeleted"),
+        new("zh-HK", "entity.field.takt_wpf_datasync_runlog.isdeleted", "是否刪除", "Entity", "TaktDataSyncRunLog.IsDeleted"),
+
+        new("en-US", "entity.field.takt_wpf_datasync_runlog.deletedby", "Deleted by", "Entity", "TaktDataSyncRunLog.DeletedBy"),
+        new("ja-JP", "entity.field.takt_wpf_datasync_runlog.deletedby", "削除者", "Entity", "TaktDataSyncRunLog.DeletedBy"),
+        new("zh-CN", "entity.field.takt_wpf_datasync_runlog.deletedby", "删除人", "Entity", "TaktDataSyncRunLog.DeletedBy"),
+        new("zh-HK", "entity.field.takt_wpf_datasync_runlog.deletedby", "刪除人", "Entity", "TaktDataSyncRunLog.DeletedBy"),
+
+        new("en-US", "entity.field.takt_wpf_datasync_runlog.deletedipaddr", "Delete IP", "Entity", "TaktDataSyncRunLog.DeletedIpAddr"),
+        new("ja-JP", "entity.field.takt_wpf_datasync_runlog.deletedipaddr", "IPを削除する", "Entity", "TaktDataSyncRunLog.DeletedIpAddr"),
+        new("zh-CN", "entity.field.takt_wpf_datasync_runlog.deletedipaddr", "删除IP", "Entity", "TaktDataSyncRunLog.DeletedIpAddr"),
+        new("zh-HK", "entity.field.takt_wpf_datasync_runlog.deletedipaddr", "刪除IP", "Entity", "TaktDataSyncRunLog.DeletedIpAddr"),
+
+        new("en-US", "entity.field.takt_wpf_datasync_runlog.deletedat", "Delete time", "Entity", "TaktDataSyncRunLog.DeletedAt"),
+        new("ja-JP", "entity.field.takt_wpf_datasync_runlog.deletedat", "削除日時", "Entity", "TaktDataSyncRunLog.DeletedAt"),
+        new("zh-CN", "entity.field.takt_wpf_datasync_runlog.deletedat", "删除时间", "Entity", "TaktDataSyncRunLog.DeletedAt"),
+        new("zh-HK", "entity.field.takt_wpf_datasync_runlog.deletedat", "刪除時間", "Entity", "TaktDataSyncRunLog.DeletedAt"),
+
+        new("en-US", "entity.field.takt_wpf_datasync_operlog.opermodule", "Operation module", "Entity", "TaktDataSyncOperLog.OperModule"),
+        new("ja-JP", "entity.field.takt_wpf_datasync_operlog.opermodule", "操作モジュール", "Entity", "TaktDataSyncOperLog.OperModule"),
+        new("zh-CN", "entity.field.takt_wpf_datasync_operlog.opermodule", "操作模块", "Entity", "TaktDataSyncOperLog.OperModule"),
+        new("zh-HK", "entity.field.takt_wpf_datasync_operlog.opermodule", "操作模組", "Entity", "TaktDataSyncOperLog.OperModule"),
+
+        new("en-US", "entity.field.takt_wpf_datasync_operlog.operuser", "Operator", "Entity", "TaktDataSyncOperLog.OperUser"),
+        new("ja-JP", "entity.field.takt_wpf_datasync_operlog.operuser", "操作ユーザー", "Entity", "TaktDataSyncOperLog.OperUser"),
+        new("zh-CN", "entity.field.takt_wpf_datasync_operlog.operuser", "操作用户", "Entity", "TaktDataSyncOperLog.OperUser"),
+        new("zh-HK", "entity.field.takt_wpf_datasync_operlog.operuser", "操作用戶", "Entity", "TaktDataSyncOperLog.OperUser"),
+
+        new("en-US", "entity.field.takt_wpf_datasync_operlog.operip", "Operation IP", "Entity", "TaktDataSyncOperLog.OperIp"),
+        new("ja-JP", "entity.field.takt_wpf_datasync_operlog.operip", "操作IP", "Entity", "TaktDataSyncOperLog.OperIp"),
+        new("zh-CN", "entity.field.takt_wpf_datasync_operlog.operip", "操作 IP", "Entity", "TaktDataSyncOperLog.OperIp"),
+        new("zh-HK", "entity.field.takt_wpf_datasync_operlog.operip", "操作 IP", "Entity", "TaktDataSyncOperLog.OperIp"),
+
+        new("en-US", "entity.field.takt_wpf_datasync_operlog.opertime", "Operation time", "Entity", "TaktDataSyncOperLog.OperTime"),
+        new("ja-JP", "entity.field.takt_wpf_datasync_operlog.opertime", "操作日時", "Entity", "TaktDataSyncOperLog.OperTime"),
+        new("zh-CN", "entity.field.takt_wpf_datasync_operlog.opertime", "操作时间", "Entity", "TaktDataSyncOperLog.OperTime"),
+        new("zh-HK", "entity.field.takt_wpf_datasync_operlog.opertime", "操作時間", "Entity", "TaktDataSyncOperLog.OperTime"),
+
         new("en-US", "dict.menutype.dir", "Directory", "Dict", "菜单类型"),
         new("ja-JP", "dict.menutype.dir", "ディレクトリ", "Dict", "菜单类型"),
         new("zh-CN", "dict.menutype.dir", "目录", "Dict", "菜单类型"),
@@ -69,290 +379,62 @@ public static class TaktEntityCatalog
         new("zh-CN", "dict.usertype.super", "超级用户", "Dict", "用户类型"),
         new("zh-HK", "dict.usertype.super", "超級用戶", "Dict", "用户类型"),
 
-        new("en-US", "entity.field.dtasset_scanner_up.id", "Primary key", "Entity", "TaktDtassetScannerUp.Id"),
-        new("ja-JP", "entity.field.dtasset_scanner_up.id", "主キー", "Entity", "TaktDtassetScannerUp.Id"),
-        new("zh-CN", "entity.field.dtasset_scanner_up.id", "主键", "Entity", "TaktDtassetScannerUp.Id"),
-        new("zh-HK", "entity.field.dtasset_scanner_up.id", "主鍵", "Entity", "TaktDtassetScannerUp.Id"),
 
-        new("en-US", "entity.field.dtasset_scanner_up.outdtime", "Delivery time", "Entity", "TaktDtassetScannerUp.OutDateTime"),
-        new("ja-JP", "entity.field.dtasset_scanner_up.outdtime", "出庫時刻", "Entity", "TaktDtassetScannerUp.OutDateTime"),
-        new("zh-CN", "entity.field.dtasset_scanner_up.outdtime", "出库时间", "Entity", "TaktDtassetScannerUp.OutDateTime"),
-        new("zh-HK", "entity.field.dtasset_scanner_up.outdtime", "出庫時間", "Entity", "TaktDtassetScannerUp.OutDateTime"),
 
-        new("en-US", "entity.field.dtasset_scanner_up.outhip", "Outbound host IP", "Entity", "TaktDtassetScannerUp.OutHostIp"),
-        new("ja-JP", "entity.field.dtasset_scanner_up.outhip", "出庫ホスト IP", "Entity", "TaktDtassetScannerUp.OutHostIp"),
-        new("zh-CN", "entity.field.dtasset_scanner_up.outhip", "出库主机 IP", "Entity", "TaktDtassetScannerUp.OutHostIp"),
-        new("zh-HK", "entity.field.dtasset_scanner_up.outhip", "出庫主機 IP", "Entity", "TaktDtassetScannerUp.OutHostIp"),
 
-        new("en-US", "entity.field.dtasset_scanner_up.outhmac", "Outbound host MAC", "Entity", "TaktDtassetScannerUp.OutHostMac"),
-        new("ja-JP", "entity.field.dtasset_scanner_up.outhmac", "出庫ホスト MAC", "Entity", "TaktDtassetScannerUp.OutHostMac"),
-        new("zh-CN", "entity.field.dtasset_scanner_up.outhmac", "出库主机 MAC", "Entity", "TaktDtassetScannerUp.OutHostMac"),
-        new("zh-HK", "entity.field.dtasset_scanner_up.outhmac", "出庫主機 MAC", "Entity", "TaktDtassetScannerUp.OutHostMac"),
 
-        new("en-US", "entity.field.dtasset_scanner_up.outhname", "Outbound host name", "Entity", "TaktDtassetScannerUp.OutHostName"),
-        new("ja-JP", "entity.field.dtasset_scanner_up.outhname", "出庫ホスト名", "Entity", "TaktDtassetScannerUp.OutHostName"),
-        new("zh-CN", "entity.field.dtasset_scanner_up.outhname", "出库主机名", "Entity", "TaktDtassetScannerUp.OutHostName"),
-        new("zh-HK", "entity.field.dtasset_scanner_up.outhname", "出庫主機名", "Entity", "TaktDtassetScannerUp.OutHostName"),
 
-        new("en-US", "entity.field.dtasset_scanner_up.outs001", "Shipping date", "Entity", "TaktDtassetScannerUp.Outs001"),
-        new("ja-JP", "entity.field.dtasset_scanner_up.outs001", "出庫日", "Entity", "TaktDtassetScannerUp.Outs001"),
-        new("zh-CN", "entity.field.dtasset_scanner_up.outs001", "出库日期", "Entity", "TaktDtassetScannerUp.Outs001"),
-        new("zh-HK", "entity.field.dtasset_scanner_up.outs001", "出庫日期", "Entity", "TaktDtassetScannerUp.Outs001"),
 
-        new("en-US", "entity.field.dtasset_scanner_up.outs002", "Shipping order number", "Entity", "TaktDtassetScannerUp.Outs002"),
-        new("ja-JP", "entity.field.dtasset_scanner_up.outs002", "出荷伝票番号", "Entity", "TaktDtassetScannerUp.Outs002"),
-        new("zh-CN", "entity.field.dtasset_scanner_up.outs002", "出货单号", "Entity", "TaktDtassetScannerUp.Outs002"),
-        new("zh-HK", "entity.field.dtasset_scanner_up.outs002", "出貨單號", "Entity", "TaktDtassetScannerUp.Outs002"),
 
-        new("en-US", "entity.field.dtasset_scanner_up.outs003", "Destination", "Entity", "TaktDtassetScannerUp.Outs003"),
-        new("ja-JP", "entity.field.dtasset_scanner_up.outs003", "仕向地", "Entity", "TaktDtassetScannerUp.Outs003"),
-        new("zh-CN", "entity.field.dtasset_scanner_up.outs003", "仕向地", "Entity", "TaktDtassetScannerUp.Outs003"),
-        new("zh-HK", "entity.field.dtasset_scanner_up.outs003", "仕向地", "Entity", "TaktDtassetScannerUp.Outs003"),
 
-        new("en-US", "entity.field.dtasset_scanner_up.outs004", "Outbound serial number", "Entity", "TaktDtassetScannerUp.Outs004"),
-        new("ja-JP", "entity.field.dtasset_scanner_up.outs004", "出庫番号", "Entity", "TaktDtassetScannerUp.Outs004"),
-        new("zh-CN", "entity.field.dtasset_scanner_up.outs004", "出库序号", "Entity", "TaktDtassetScannerUp.Outs004"),
-        new("zh-HK", "entity.field.dtasset_scanner_up.outs004", "出庫序號", "Entity", "TaktDtassetScannerUp.Outs004"),
 
-        new("en-US", "entity.field.dtasset_scanner_up.outs005", "Product number", "Entity", "TaktDtassetScannerUp.Outs005"),
-        new("ja-JP", "entity.field.dtasset_scanner_up.outs005", "品番", "Entity", "TaktDtassetScannerUp.Outs005"),
-        new("zh-CN", "entity.field.dtasset_scanner_up.outs005", "品号", "Entity", "TaktDtassetScannerUp.Outs005"),
-        new("zh-HK", "entity.field.dtasset_scanner_up.outs005", "品號", "Entity", "TaktDtassetScannerUp.Outs005"),
 
-        new("en-US", "entity.field.dtasset_scanner_up.outs006", "Expanded middle sequence number", "Entity", "TaktDtassetScannerUp.Outs006"),
-        new("ja-JP", "entity.field.dtasset_scanner_up.outs006", "展開後の中間番号", "Entity", "TaktDtassetScannerUp.Outs006"),
-        new("zh-CN", "entity.field.dtasset_scanner_up.outs006", "展开后的中间序号", "Entity", "TaktDtassetScannerUp.Outs006"),
-        new("zh-HK", "entity.field.dtasset_scanner_up.outs006", "展開後的中間序號", "Entity", "TaktDtassetScannerUp.Outs006"),
 
-        new("en-US", "entity.field.dtasset_scanner_up.outs007", "Outbound destination code", "Entity", "TaktDtassetScannerUp.Outs007"),
-        new("ja-JP", "entity.field.dtasset_scanner_up.outs007", "出庫先コード", "Entity", "TaktDtassetScannerUp.Outs007"),
-        new("zh-CN", "entity.field.dtasset_scanner_up.outs007", "出库目的地代码", "Entity", "TaktDtassetScannerUp.Outs007"),
-        new("zh-HK", "entity.field.dtasset_scanner_up.outs007", "出庫目的地代碼", "Entity", "TaktDtassetScannerUp.Outs007"),
 
-        new("en-US", "entity.field.dtasset_scanner_up.outs008", "Outbound quantity", "Entity", "TaktDtassetScannerUp.Outs008"),
-        new("ja-JP", "entity.field.dtasset_scanner_up.outs008", "出庫数量", "Entity", "TaktDtassetScannerUp.Outs008"),
-        new("zh-CN", "entity.field.dtasset_scanner_up.outs008", "出库数量", "Entity", "TaktDtassetScannerUp.Outs008"),
-        new("zh-HK", "entity.field.dtasset_scanner_up.outs008", "出庫數量", "Entity", "TaktDtassetScannerUp.Outs008"),
 
-        new("en-US", "entity.field.dtasset_scanner_up.outsysuid", "Outbound system identification", "Entity", "TaktDtassetScannerUp.OutSysUid"),
-        new("ja-JP", "entity.field.dtasset_scanner_up.outsysuid", "出庫システム識別", "Entity", "TaktDtassetScannerUp.OutSysUid"),
-        new("zh-CN", "entity.field.dtasset_scanner_up.outsysuid", "出库系统标识", "Entity", "TaktDtassetScannerUp.OutSysUid"),
-        new("zh-HK", "entity.field.dtasset_scanner_up.outsysuid", "出庫系統標識", "Entity", "TaktDtassetScannerUp.OutSysUid"),
 
-        new("en-US", "entity.field.dtasset_scanner_up.outuser", "Outbound user", "Entity", "TaktDtassetScannerUp.OutUser"),
-        new("ja-JP", "entity.field.dtasset_scanner_up.outuser", "出庫ユーザー", "Entity", "TaktDtassetScannerUp.OutUser"),
-        new("zh-CN", "entity.field.dtasset_scanner_up.outuser", "出库用户", "Entity", "TaktDtassetScannerUp.OutUser"),
-        new("zh-HK", "entity.field.dtasset_scanner_up.outuser", "出庫用戶", "Entity", "TaktDtassetScannerUp.OutUser"),
 
-        new("en-US", "entity.field.dtasset_scanner_up.studfchar1", "Extended Character 1", "Entity", "TaktDtassetScannerUp.StudfChar1"),
-        new("ja-JP", "entity.field.dtasset_scanner_up.studfchar1", "拡張文字1", "Entity", "TaktDtassetScannerUp.StudfChar1"),
-        new("zh-CN", "entity.field.dtasset_scanner_up.studfchar1", "扩展字符1", "Entity", "TaktDtassetScannerUp.StudfChar1"),
-        new("zh-HK", "entity.field.dtasset_scanner_up.studfchar1", "擴展字元1", "Entity", "TaktDtassetScannerUp.StudfChar1"),
 
-        new("en-US", "entity.field.dtasset_scanner_up.studfchar2", "Extended Character 2", "Entity", "TaktDtassetScannerUp.StudfChar2"),
-        new("ja-JP", "entity.field.dtasset_scanner_up.studfchar2", "拡張文字2", "Entity", "TaktDtassetScannerUp.StudfChar2"),
-        new("zh-CN", "entity.field.dtasset_scanner_up.studfchar2", "扩展字符2", "Entity", "TaktDtassetScannerUp.StudfChar2"),
-        new("zh-HK", "entity.field.dtasset_scanner_up.studfchar2", "擴展字元2", "Entity", "TaktDtassetScannerUp.StudfChar2"),
 
-        new("en-US", "entity.field.dtasset_scanner_up.studfchar3", "Extended Character 3", "Entity", "TaktDtassetScannerUp.StudfChar3"),
-        new("ja-JP", "entity.field.dtasset_scanner_up.studfchar3", "拡張文字3", "Entity", "TaktDtassetScannerUp.StudfChar3"),
-        new("zh-CN", "entity.field.dtasset_scanner_up.studfchar3", "扩展字符3", "Entity", "TaktDtassetScannerUp.StudfChar3"),
-        new("zh-HK", "entity.field.dtasset_scanner_up.studfchar3", "擴展字元3", "Entity", "TaktDtassetScannerUp.StudfChar3"),
 
-        new("en-US", "entity.field.dtasset_scanner_up.studfchar4", "Extended Character 4", "Entity", "TaktDtassetScannerUp.StudfChar4"),
-        new("ja-JP", "entity.field.dtasset_scanner_up.studfchar4", "拡張文字4", "Entity", "TaktDtassetScannerUp.StudfChar4"),
-        new("zh-CN", "entity.field.dtasset_scanner_up.studfchar4", "扩展字符4", "Entity", "TaktDtassetScannerUp.StudfChar4"),
-        new("zh-HK", "entity.field.dtasset_scanner_up.studfchar4", "擴展字元4", "Entity", "TaktDtassetScannerUp.StudfChar4"),
 
-        new("en-US", "entity.field.dtasset_scanner_up.studfint1", "Extended integer 1", "Entity", "TaktDtassetScannerUp.StudfInt1"),
-        new("ja-JP", "entity.field.dtasset_scanner_up.studfint1", "拡張整数1", "Entity", "TaktDtassetScannerUp.StudfInt1"),
-        new("zh-CN", "entity.field.dtasset_scanner_up.studfint1", "扩展整数1", "Entity", "TaktDtassetScannerUp.StudfInt1"),
-        new("zh-HK", "entity.field.dtasset_scanner_up.studfint1", "擴展整數1", "Entity", "TaktDtassetScannerUp.StudfInt1"),
 
-        new("en-US", "entity.field.dtasset_scanner_up.studfint2", "Extended integer 2", "Entity", "TaktDtassetScannerUp.StudfInt2"),
-        new("ja-JP", "entity.field.dtasset_scanner_up.studfint2", "拡張整数2", "Entity", "TaktDtassetScannerUp.StudfInt2"),
-        new("zh-CN", "entity.field.dtasset_scanner_up.studfint2", "扩展整数2", "Entity", "TaktDtassetScannerUp.StudfInt2"),
-        new("zh-HK", "entity.field.dtasset_scanner_up.studfint2", "擴展整數2", "Entity", "TaktDtassetScannerUp.StudfInt2"),
 
-        new("en-US", "entity.field.dtasset_scanner_up.studfint3", "Extended integer 3", "Entity", "TaktDtassetScannerUp.StudfInt3"),
-        new("ja-JP", "entity.field.dtasset_scanner_up.studfint3", "拡張整数3", "Entity", "TaktDtassetScannerUp.StudfInt3"),
-        new("zh-CN", "entity.field.dtasset_scanner_up.studfint3", "扩展整数3", "Entity", "TaktDtassetScannerUp.StudfInt3"),
-        new("zh-HK", "entity.field.dtasset_scanner_up.studfint3", "擴展整數3", "Entity", "TaktDtassetScannerUp.StudfInt3"),
 
-        new("en-US", "entity.field.dtasset_scanner_up.studfint4", "Extended integer 4", "Entity", "TaktDtassetScannerUp.StudfInt4"),
-        new("ja-JP", "entity.field.dtasset_scanner_up.studfint4", "拡張整数4", "Entity", "TaktDtassetScannerUp.StudfInt4"),
-        new("zh-CN", "entity.field.dtasset_scanner_up.studfint4", "扩展整数4", "Entity", "TaktDtassetScannerUp.StudfInt4"),
-        new("zh-HK", "entity.field.dtasset_scanner_up.studfint4", "擴展整數4", "Entity", "TaktDtassetScannerUp.StudfInt4"),
 
-        new("en-US", "entity.field.takt_wpf_datasync.deliveryno", "Shipping order number", "Entity", "TaktDataSync.DeliveryNo"),
-        new("ja-JP", "entity.field.takt_wpf_datasync.deliveryno", "出荷伝票番号", "Entity", "TaktDataSync.DeliveryNo"),
-        new("zh-CN", "entity.field.takt_wpf_datasync.deliveryno", "出货单号", "Entity", "TaktDataSync.DeliveryNo"),
-        new("zh-HK", "entity.field.takt_wpf_datasync.deliveryno", "出貨單號", "Entity", "TaktDataSync.DeliveryNo"),
 
-        new("en-US", "entity.field.takt_wpf_datasync.extfield", "Extra field", "Entity", "TaktDataSync.ExtField"),
-        new("ja-JP", "entity.field.takt_wpf_datasync.extfield", "拡張フィールド", "Entity", "TaktDataSync.ExtField"),
-        new("zh-CN", "entity.field.takt_wpf_datasync.extfield", "扩展字段", "Entity", "TaktDataSync.ExtField"),
-        new("zh-HK", "entity.field.takt_wpf_datasync.extfield", "擴展欄位", "Entity", "TaktDataSync.ExtField"),
 
-        new("en-US", "entity.field.takt_wpf_datasync.linenumber", "Line #", "Entity", "TaktDataSync.LineNumber"),
-        new("ja-JP", "entity.field.takt_wpf_datasync.linenumber", "行番号", "Entity", "TaktDataSync.LineNumber"),
-        new("zh-CN", "entity.field.takt_wpf_datasync.linenumber", "行号", "Entity", "TaktDataSync.LineNumber"),
-        new("zh-HK", "entity.field.takt_wpf_datasync.linenumber", "行號", "Entity", "TaktDataSync.LineNumber"),
 
-        new("en-US", "entity.field.takt_wpf_datasync.materialcode", "Material code", "Entity", "TaktDataSync.MaterialCode"),
-        new("ja-JP", "entity.field.takt_wpf_datasync.materialcode", "品目コード", "Entity", "TaktDataSync.MaterialCode"),
-        new("zh-CN", "entity.field.takt_wpf_datasync.materialcode", "物料编码", "Entity", "TaktDataSync.MaterialCode"),
-        new("zh-HK", "entity.field.takt_wpf_datasync.materialcode", "物料編碼", "Entity", "TaktDataSync.MaterialCode"),
 
-        new("en-US", "entity.field.takt_wpf_datasync.materialdescription", "Material description", "Entity", "TaktDataSync.MaterialDescription"),
-        new("ja-JP", "entity.field.takt_wpf_datasync.materialdescription", "品目テキスト", "Entity", "TaktDataSync.MaterialDescription"),
-        new("zh-CN", "entity.field.takt_wpf_datasync.materialdescription", "物料描述", "Entity", "TaktDataSync.MaterialDescription"),
-        new("zh-HK", "entity.field.takt_wpf_datasync.materialdescription", "物料描述", "Entity", "TaktDataSync.MaterialDescription"),
 
-        new("en-US", "entity.field.takt_wpf_datasync.outbounddate", "Shipping date", "Entity", "TaktDataSync.OutboundDate"),
-        new("ja-JP", "entity.field.takt_wpf_datasync.outbounddate", "出庫日", "Entity", "TaktDataSync.OutboundDate"),
-        new("zh-CN", "entity.field.takt_wpf_datasync.outbounddate", "出库日期", "Entity", "TaktDataSync.OutboundDate"),
-        new("zh-HK", "entity.field.takt_wpf_datasync.outbounddate", "出庫日期", "Entity", "TaktDataSync.OutboundDate"),
 
-        new("en-US", "entity.field.takt_wpf_datasync.packingquantity", "Packing quantity", "Entity", "TaktDataSync.PackingQuantity"),
-        new("ja-JP", "entity.field.takt_wpf_datasync.packingquantity", "梱包数量", "Entity", "TaktDataSync.PackingQuantity"),
-        new("zh-CN", "entity.field.takt_wpf_datasync.packingquantity", "装箱数量", "Entity", "TaktDataSync.PackingQuantity"),
-        new("zh-HK", "entity.field.takt_wpf_datasync.packingquantity", "裝箱數量", "Entity", "TaktDataSync.PackingQuantity"),
 
-        new("en-US", "entity.field.takt_wpf_datasync.remark", "Remark", "Entity", "TaktDataSync.Remark"),
-        new("ja-JP", "entity.field.takt_wpf_datasync.remark", "備考", "Entity", "TaktDataSync.Remark"),
-        new("zh-CN", "entity.field.takt_wpf_datasync.remark", "备注", "Entity", "TaktDataSync.Remark"),
-        new("zh-HK", "entity.field.takt_wpf_datasync.remark", "備註", "Entity", "TaktDataSync.Remark"),
 
-        new("en-US", "entity.field.takt_wpf_datasync.serialcode", "Serial Number", "Entity", "TaktDataSync.SerialCode"),
-        new("ja-JP", "entity.field.takt_wpf_datasync.serialcode", "シリアル番号", "Entity", "TaktDataSync.SerialCode"),
-        new("zh-CN", "entity.field.takt_wpf_datasync.serialcode", "序列号", "Entity", "TaktDataSync.SerialCode"),
-        new("zh-HK", "entity.field.takt_wpf_datasync.serialcode", "序列號", "Entity", "TaktDataSync.SerialCode"),
 
-        new("en-US", "entity.field.takt_wpf_datasync.totalquantity", "Total quantity", "Entity", "TaktDataSync.TotalQuantity"),
-        new("ja-JP", "entity.field.takt_wpf_datasync.totalquantity", "合計数量", "Entity", "TaktDataSync.TotalQuantity"),
-        new("zh-CN", "entity.field.takt_wpf_datasync.totalquantity", "合计数量", "Entity", "TaktDataSync.TotalQuantity"),
-        new("zh-HK", "entity.field.takt_wpf_datasync.totalquantity", "合計數量", "Entity", "TaktDataSync.TotalQuantity"),
 
-        new("en-US", "entity.field.takt_wpf_datasync.transportmode", "Transportation method", "Entity", "TaktDataSync.TransportMode"),
-        new("ja-JP", "entity.field.takt_wpf_datasync.transportmode", "輸送方法", "Entity", "TaktDataSync.TransportMode"),
-        new("zh-CN", "entity.field.takt_wpf_datasync.transportmode", "运输方式", "Entity", "TaktDataSync.TransportMode"),
-        new("zh-HK", "entity.field.takt_wpf_datasync.transportmode", "運輸方式", "Entity", "TaktDataSync.TransportMode"),
 
-        new("en-US", "entity.field.takt_wpf_datasync_filelog.backupfilename", "Backup file name", "Entity", "TaktDataSyncFileLog.BackupFileName"),
-        new("ja-JP", "entity.field.takt_wpf_datasync_filelog.backupfilename", "バックアップファイル名", "Entity", "TaktDataSyncFileLog.BackupFileName"),
-        new("zh-CN", "entity.field.takt_wpf_datasync_filelog.backupfilename", "备份文件名", "Entity", "TaktDataSyncFileLog.BackupFileName"),
-        new("zh-HK", "entity.field.takt_wpf_datasync_filelog.backupfilename", "備份檔案名", "Entity", "TaktDataSyncFileLog.BackupFileName"),
 
-        new("en-US", "entity.field.takt_wpf_datasync_filelog.backuppath", "Backup path", "Entity", "TaktDataSyncFileLog.BackupPath"),
-        new("ja-JP", "entity.field.takt_wpf_datasync_filelog.backuppath", "バックアップパス", "Entity", "TaktDataSyncFileLog.BackupPath"),
-        new("zh-CN", "entity.field.takt_wpf_datasync_filelog.backuppath", "备份路径", "Entity", "TaktDataSyncFileLog.BackupPath"),
-        new("zh-HK", "entity.field.takt_wpf_datasync_filelog.backuppath", "備份路徑", "Entity", "TaktDataSyncFileLog.BackupPath"),
 
-        new("en-US", "entity.field.takt_wpf_datasync_filelog.createdat", "Creation Time", "Entity", "TaktDataSyncFileLog.CreatedAt"),
-        new("ja-JP", "entity.field.takt_wpf_datasync_filelog.createdat", "作成時間", "Entity", "TaktDataSyncFileLog.CreatedAt"),
-        new("zh-CN", "entity.field.takt_wpf_datasync_filelog.createdat", "创建时间", "Entity", "TaktDataSyncFileLog.CreatedAt"),
-        new("zh-HK", "entity.field.takt_wpf_datasync_filelog.createdat", "建立時間", "Entity", "TaktDataSyncFileLog.CreatedAt"),
 
-        new("en-US", "entity.field.takt_wpf_datasync_filelog.createdby", "Creator", "Entity", "TaktDataSyncFileLog.CreatedBy"),
-        new("ja-JP", "entity.field.takt_wpf_datasync_filelog.createdby", "作成者", "Entity", "TaktDataSyncFileLog.CreatedBy"),
-        new("zh-CN", "entity.field.takt_wpf_datasync_filelog.createdby", "创建人", "Entity", "TaktDataSyncFileLog.CreatedBy"),
-        new("zh-HK", "entity.field.takt_wpf_datasync_filelog.createdby", "建立人", "Entity", "TaktDataSyncFileLog.CreatedBy"),
 
-        new("en-US", "entity.field.takt_wpf_datasync_filelog.createdipaddr", "Created IP", "Entity", "TaktDataSyncFileLog.CreatedIpAddr"),
-        new("ja-JP", "entity.field.takt_wpf_datasync_filelog.createdipaddr", "作成IP", "Entity", "TaktDataSyncFileLog.CreatedIpAddr"),
-        new("zh-CN", "entity.field.takt_wpf_datasync_filelog.createdipaddr", "创建 IP", "Entity", "TaktDataSyncFileLog.CreatedIpAddr"),
-        new("zh-HK", "entity.field.takt_wpf_datasync_filelog.createdipaddr", "建立 IP", "Entity", "TaktDataSyncFileLog.CreatedIpAddr"),
 
-        new("en-US", "entity.field.takt_wpf_datasync_filelog.deletedat", "Delete time", "Entity", "TaktDataSyncFileLog.DeletedAt"),
-        new("ja-JP", "entity.field.takt_wpf_datasync_filelog.deletedat", "削除日時", "Entity", "TaktDataSyncFileLog.DeletedAt"),
-        new("zh-CN", "entity.field.takt_wpf_datasync_filelog.deletedat", "删除时间", "Entity", "TaktDataSyncFileLog.DeletedAt"),
-        new("zh-HK", "entity.field.takt_wpf_datasync_filelog.deletedat", "刪除時間", "Entity", "TaktDataSyncFileLog.DeletedAt"),
 
-        new("en-US", "entity.field.takt_wpf_datasync_filelog.deletedby", "Deleted by", "Entity", "TaktDataSyncFileLog.DeletedBy"),
-        new("ja-JP", "entity.field.takt_wpf_datasync_filelog.deletedby", "削除者", "Entity", "TaktDataSyncFileLog.DeletedBy"),
-        new("zh-CN", "entity.field.takt_wpf_datasync_filelog.deletedby", "删除人", "Entity", "TaktDataSyncFileLog.DeletedBy"),
-        new("zh-HK", "entity.field.takt_wpf_datasync_filelog.deletedby", "刪除人", "Entity", "TaktDataSyncFileLog.DeletedBy"),
 
-        new("en-US", "entity.field.takt_wpf_datasync_filelog.deletedipaddr", "Delete IP", "Entity", "TaktDataSyncFileLog.DeletedIpAddr"),
-        new("ja-JP", "entity.field.takt_wpf_datasync_filelog.deletedipaddr", "IPを削除する", "Entity", "TaktDataSyncFileLog.DeletedIpAddr"),
-        new("zh-CN", "entity.field.takt_wpf_datasync_filelog.deletedipaddr", "删除IP", "Entity", "TaktDataSyncFileLog.DeletedIpAddr"),
-        new("zh-HK", "entity.field.takt_wpf_datasync_filelog.deletedipaddr", "刪除IP", "Entity", "TaktDataSyncFileLog.DeletedIpAddr"),
 
-        new("en-US", "entity.field.takt_wpf_datasync_filelog.elapsedms", "Elapsed milliseconds", "Entity", "TaktDataSyncFileLog.ElapsedMs"),
-        new("ja-JP", "entity.field.takt_wpf_datasync_filelog.elapsedms", "所要時間（ミリ秒）", "Entity", "TaktDataSyncFileLog.ElapsedMs"),
-        new("zh-CN", "entity.field.takt_wpf_datasync_filelog.elapsedms", "耗时毫秒", "Entity", "TaktDataSyncFileLog.ElapsedMs"),
-        new("zh-HK", "entity.field.takt_wpf_datasync_filelog.elapsedms", "耗時毫秒", "Entity", "TaktDataSyncFileLog.ElapsedMs"),
 
-        new("en-US", "entity.field.takt_wpf_datasync_filelog.extfield", "Extra field", "Entity", "TaktDataSyncFileLog.ExtField"),
-        new("ja-JP", "entity.field.takt_wpf_datasync_filelog.extfield", "拡張フィールド", "Entity", "TaktDataSyncFileLog.ExtField"),
-        new("zh-CN", "entity.field.takt_wpf_datasync_filelog.extfield", "扩展字段", "Entity", "TaktDataSyncFileLog.ExtField"),
-        new("zh-HK", "entity.field.takt_wpf_datasync_filelog.extfield", "擴展欄位", "Entity", "TaktDataSyncFileLog.ExtField"),
 
-        new("en-US", "entity.field.takt_wpf_datasync_filelog.id", "Primary key ID", "Entity", "TaktDataSyncFileLog.Id"),
-        new("ja-JP", "entity.field.takt_wpf_datasync_filelog.id", "主キーID", "Entity", "TaktDataSyncFileLog.Id"),
-        new("zh-CN", "entity.field.takt_wpf_datasync_filelog.id", "主键 Id", "Entity", "TaktDataSyncFileLog.Id"),
-        new("zh-HK", "entity.field.takt_wpf_datasync_filelog.id", "主鍵 Id", "Entity", "TaktDataSyncFileLog.Id"),
 
-        new("en-US", "entity.field.takt_wpf_datasync_filelog.inserted", "Number of new rows", "Entity", "TaktDataSyncFileLog.Inserted"),
-        new("ja-JP", "entity.field.takt_wpf_datasync_filelog.inserted", "行数を追加", "Entity", "TaktDataSyncFileLog.Inserted"),
-        new("zh-CN", "entity.field.takt_wpf_datasync_filelog.inserted", "新增行数", "Entity", "TaktDataSyncFileLog.Inserted"),
-        new("zh-HK", "entity.field.takt_wpf_datasync_filelog.inserted", "新增行數", "Entity", "TaktDataSyncFileLog.Inserted"),
 
-        new("en-US", "entity.field.takt_wpf_datasync_filelog.isdeleted", "Deleted", "Entity", "TaktDataSyncFileLog.IsDeleted"),
-        new("ja-JP", "entity.field.takt_wpf_datasync_filelog.isdeleted", "削除済み", "Entity", "TaktDataSyncFileLog.IsDeleted"),
-        new("zh-CN", "entity.field.takt_wpf_datasync_filelog.isdeleted", "是否删除", "Entity", "TaktDataSyncFileLog.IsDeleted"),
-        new("zh-HK", "entity.field.takt_wpf_datasync_filelog.isdeleted", "是否刪除", "Entity", "TaktDataSyncFileLog.IsDeleted"),
 
-        new("en-US", "entity.field.takt_wpf_datasync_filelog.message", "Process messages", "Entity", "TaktDataSyncFileLog.Message"),
-        new("ja-JP", "entity.field.takt_wpf_datasync_filelog.message", "プロセスメッセージ", "Entity", "TaktDataSyncFileLog.Message"),
-        new("zh-CN", "entity.field.takt_wpf_datasync_filelog.message", "处理消息", "Entity", "TaktDataSyncFileLog.Message"),
-        new("zh-HK", "entity.field.takt_wpf_datasync_filelog.message", "處理消息", "Entity", "TaktDataSyncFileLog.Message"),
 
-        new("en-US", "entity.field.takt_wpf_datasync_filelog.operstatus", "Operating Status", "Entity", "TaktDataSyncFileLog.OperStatus"),
-        new("ja-JP", "entity.field.takt_wpf_datasync_filelog.operstatus", "操作状態", "Entity", "TaktDataSyncFileLog.OperStatus"),
-        new("zh-CN", "entity.field.takt_wpf_datasync_filelog.operstatus", "操作状态", "Entity", "TaktDataSyncFileLog.OperStatus"),
-        new("zh-HK", "entity.field.takt_wpf_datasync_filelog.operstatus", "操作狀態", "Entity", "TaktDataSyncFileLog.OperStatus"),
 
-        new("en-US", "entity.field.takt_wpf_datasync_filelog.remark", "Remark", "Entity", "TaktDataSyncFileLog.Remark"),
-        new("ja-JP", "entity.field.takt_wpf_datasync_filelog.remark", "備考", "Entity", "TaktDataSyncFileLog.Remark"),
-        new("zh-CN", "entity.field.takt_wpf_datasync_filelog.remark", "备注", "Entity", "TaktDataSyncFileLog.Remark"),
-        new("zh-HK", "entity.field.takt_wpf_datasync_filelog.remark", "備註", "Entity", "TaktDataSyncFileLog.Remark"),
 
-        new("en-US", "entity.field.takt_wpf_datasync_filelog.remotefilename", "Remote File Name", "Entity", "TaktDataSyncFileLog.RemoteFileName"),
-        new("ja-JP", "entity.field.takt_wpf_datasync_filelog.remotefilename", "リモートファイル名", "Entity", "TaktDataSyncFileLog.RemoteFileName"),
-        new("zh-CN", "entity.field.takt_wpf_datasync_filelog.remotefilename", "远程文件名", "Entity", "TaktDataSyncFileLog.RemoteFileName"),
-        new("zh-HK", "entity.field.takt_wpf_datasync_filelog.remotefilename", "遠端檔案名", "Entity", "TaktDataSyncFileLog.RemoteFileName"),
 
-        new("en-US", "entity.field.takt_wpf_datasync_filelog.rowcount", "Number of lines", "Entity", "TaktDataSyncFileLog.RowCount"),
-        new("ja-JP", "entity.field.takt_wpf_datasync_filelog.rowcount", "行数", "Entity", "TaktDataSyncFileLog.RowCount"),
-        new("zh-CN", "entity.field.takt_wpf_datasync_filelog.rowcount", "行数", "Entity", "TaktDataSyncFileLog.RowCount"),
-        new("zh-HK", "entity.field.takt_wpf_datasync_filelog.rowcount", "行數", "Entity", "TaktDataSyncFileLog.RowCount"),
 
-        new("en-US", "entity.field.takt_wpf_datasync_filelog.targettable", "Target Table", "Entity", "TaktDataSyncFileLog.TargetTable"),
-        new("ja-JP", "entity.field.takt_wpf_datasync_filelog.targettable", "対象テーブル", "Entity", "TaktDataSyncFileLog.TargetTable"),
-        new("zh-CN", "entity.field.takt_wpf_datasync_filelog.targettable", "目标表", "Entity", "TaktDataSyncFileLog.TargetTable"),
-        new("zh-HK", "entity.field.takt_wpf_datasync_filelog.targettable", "目標表", "Entity", "TaktDataSyncFileLog.TargetTable"),
 
-        new("en-US", "entity.field.takt_wpf_datasync_filelog.updated", "Update row count", "Entity", "TaktDataSyncFileLog.Updated"),
-        new("ja-JP", "entity.field.takt_wpf_datasync_filelog.updated", "行数を更新する", "Entity", "TaktDataSyncFileLog.Updated"),
-        new("zh-CN", "entity.field.takt_wpf_datasync_filelog.updated", "更新行数", "Entity", "TaktDataSyncFileLog.Updated"),
-        new("zh-HK", "entity.field.takt_wpf_datasync_filelog.updated", "更新行數", "Entity", "TaktDataSyncFileLog.Updated"),
 
-        new("en-US", "entity.field.takt_wpf_datasync_filelog.updatedat", "Update time", "Entity", "TaktDataSyncFileLog.UpdatedAt"),
-        new("ja-JP", "entity.field.takt_wpf_datasync_filelog.updatedat", "更新時間", "Entity", "TaktDataSyncFileLog.UpdatedAt"),
-        new("zh-CN", "entity.field.takt_wpf_datasync_filelog.updatedat", "更新时间", "Entity", "TaktDataSyncFileLog.UpdatedAt"),
-        new("zh-HK", "entity.field.takt_wpf_datasync_filelog.updatedat", "更新時間", "Entity", "TaktDataSyncFileLog.UpdatedAt"),
 
-        new("en-US", "entity.field.takt_wpf_datasync_filelog.updatedby", "Updater", "Entity", "TaktDataSyncFileLog.UpdatedBy"),
-        new("ja-JP", "entity.field.takt_wpf_datasync_filelog.updatedby", "更新者", "Entity", "TaktDataSyncFileLog.UpdatedBy"),
-        new("zh-CN", "entity.field.takt_wpf_datasync_filelog.updatedby", "更新人", "Entity", "TaktDataSyncFileLog.UpdatedBy"),
-        new("zh-HK", "entity.field.takt_wpf_datasync_filelog.updatedby", "更新人", "Entity", "TaktDataSyncFileLog.UpdatedBy"),
 
-        new("en-US", "entity.field.takt_wpf_datasync_filelog.updatedipaddr", "Update IP", "Entity", "TaktDataSyncFileLog.UpdatedIpAddr"),
-        new("ja-JP", "entity.field.takt_wpf_datasync_filelog.updatedipaddr", "IPの更新", "Entity", "TaktDataSyncFileLog.UpdatedIpAddr"),
-        new("zh-CN", "entity.field.takt_wpf_datasync_filelog.updatedipaddr", "更新IP", "Entity", "TaktDataSyncFileLog.UpdatedIpAddr"),
-        new("zh-HK", "entity.field.takt_wpf_datasync_filelog.updatedipaddr", "更新IP", "Entity", "TaktDataSyncFileLog.UpdatedIpAddr"),
 
         new("en-US", "entity.field.takt_wpf_datasync_culture.createdat", "Creation Time", "Entity", "TaktDataSyncCulture.CreatedAt"),
         new("ja-JP", "entity.field.takt_wpf_datasync_culture.createdat", "作成時間", "Entity", "TaktDataSyncCulture.CreatedAt"),
@@ -1199,20 +1281,8 @@ public static class TaktEntityCatalog
         new("zh-CN", "entity.role.super", "超级用户", "User", "角色用户"),
         new("zh-HK", "entity.role.super", "超級用戶", "User", "角色用户"),
 
-        new("en-US", "entity.table.dtasset_scanner_up", "Outbound upload table", "Entity", "TaktDtassetScannerUp"),
-        new("ja-JP", "entity.table.dtasset_scanner_up", "出庫アップロード表", "Entity", "TaktDtassetScannerUp"),
-        new("zh-CN", "entity.table.dtasset_scanner_up", "出库上传表", "Entity", "TaktDtassetScannerUp"),
-        new("zh-HK", "entity.table.dtasset_scanner_up", "出庫上傳表", "Entity", "TaktDtassetScannerUp"),
 
-        new("en-US", "entity.table.takt_wpf_datasync", "Finished product serial number", "Entity", "TaktDataSync"),
-        new("ja-JP", "entity.table.takt_wpf_datasync", "完成品のシリアルナンバー", "Entity", "TaktDataSync"),
-        new("zh-CN", "entity.table.takt_wpf_datasync", "成品序号", "Entity", "TaktDataSync"),
-        new("zh-HK", "entity.table.takt_wpf_datasync", "成品序號", "Entity", "TaktDataSync"),
 
-        new("en-US", "entity.table.takt_wpf_datasync_filelog", "Finished product serial number file log", "Entity", "TaktDataSyncFileLog"),
-        new("ja-JP", "entity.table.takt_wpf_datasync_filelog", "完成品シリアルナンバーファイルログ", "Entity", "TaktDataSyncFileLog"),
-        new("zh-CN", "entity.table.takt_wpf_datasync_filelog", "成品序号文件日志", "Entity", "TaktDataSyncFileLog"),
-        new("zh-HK", "entity.table.takt_wpf_datasync_filelog", "成品序號檔案日誌", "Entity", "TaktDataSyncFileLog"),
 
         new("en-US", "entity.table.takt_wpf_datasync_culture", "Culture Information Table", "Entity", "TaktDataSyncCulture"),
         new("ja-JP", "entity.table.takt_wpf_datasync_culture", "言語情報表", "Entity", "TaktDataSyncCulture"),
@@ -1299,10 +1369,175 @@ public static class TaktEntityCatalog
         new("zh-CN", "entity.table.takt_wpf_datasync_script", "SQL 脚本", "Entity", "TaktDataSyncScript"),
         new("zh-HK", "entity.table.takt_wpf_datasync_script", "SQL 腳本", "Entity", "TaktDataSyncScript"),
 
-        new("en-US", "entity.table.takt_wpf_datasync_runlog", "Script execution log", "Entity", "TaktDataSyncRunLog"),
-        new("ja-JP", "entity.table.takt_wpf_datasync_runlog", "スクリプト実行ログ", "Entity", "TaktDataSyncRunLog"),
-        new("zh-CN", "entity.table.takt_wpf_datasync_runlog", "脚本执行日志", "Entity", "TaktDataSyncRunLog"),
-        new("zh-HK", "entity.table.takt_wpf_datasync_runlog", "腳本執行日誌", "Entity", "TaktDataSyncRunLog"),
+        new("en-US", "entity.table.takt_wpf_datasync_scriptlog", "Script log table", "Entity", "TaktDataSyncScriptLog"),
+        new("ja-JP", "entity.table.takt_wpf_datasync_scriptlog", "スクリプトログテーブル", "Entity", "TaktDataSyncScriptLog"),
+        new("zh-CN", "entity.table.takt_wpf_datasync_scriptlog", "脚本日志表", "Entity", "TaktDataSyncScriptLog"),
+        new("zh-HK", "entity.table.takt_wpf_datasync_scriptlog", "腳本日誌表", "Entity", "TaktDataSyncScriptLog"),
+
+        new("en-US", "dict.currency.usd", "USD - US dollar", "Dict", "货币"),
+        new("ja-JP", "dict.currency.usd", "USD - 米ドル", "Dict", "货币"),
+        new("zh-CN", "dict.currency.usd", "USD - 美元", "Dict", "货币"),
+        new("zh-HK", "dict.currency.usd", "USD - 美元", "Dict", "货币"),
+
+        new("en-US", "dict.currency.cny", "CNY - Chinese yuan", "Dict", "货币"),
+        new("ja-JP", "dict.currency.cny", "CNY - 人民元", "Dict", "货币"),
+        new("zh-CN", "dict.currency.cny", "CNY - 人民币", "Dict", "货币"),
+        new("zh-HK", "dict.currency.cny", "CNY - 人民幣", "Dict", "货币"),
+
+        new("en-US", "dict.currency.jpy", "JPY - Japanese yen", "Dict", "货币"),
+        new("ja-JP", "dict.currency.jpy", "JPY - 日本円", "Dict", "货币"),
+        new("zh-CN", "dict.currency.jpy", "JPY - 日元", "Dict", "货币"),
+        new("zh-HK", "dict.currency.jpy", "JPY - 日圓", "Dict", "货币"),
+
+        new("en-US", "dict.currency.hkd", "HKD - Hong Kong dollar", "Dict", "货币"),
+        new("ja-JP", "dict.currency.hkd", "HKD - 香港ドル", "Dict", "货币"),
+        new("zh-CN", "dict.currency.hkd", "HKD - 港元", "Dict", "货币"),
+        new("zh-HK", "dict.currency.hkd", "HKD - 港元", "Dict", "货币"),
+
+        new("en-US", "dict.currency.eur", "EUR - Euro", "Dict", "货币"),
+        new("ja-JP", "dict.currency.eur", "EUR - ユーロ", "Dict", "货币"),
+        new("zh-CN", "dict.currency.eur", "EUR - 欧元", "Dict", "货币"),
+        new("zh-HK", "dict.currency.eur", "EUR - 歐元", "Dict", "货币"),
+
+        new("en-US", "dict.currency.gbp", "GBP - British pound", "Dict", "货币"),
+        new("ja-JP", "dict.currency.gbp", "GBP - 英ポンド", "Dict", "货币"),
+        new("zh-CN", "dict.currency.gbp", "GBP - 英镑", "Dict", "货币"),
+        new("zh-HK", "dict.currency.gbp", "GBP - 英鎊", "Dict", "货币"),
+
+        new("en-US", "dict.currency.twd", "TWD - New Taiwan dollar", "Dict", "货币"),
+        new("ja-JP", "dict.currency.twd", "TWD - 新台湾ドル", "Dict", "货币"),
+        new("zh-CN", "dict.currency.twd", "TWD - 新台币", "Dict", "货币"),
+        new("zh-HK", "dict.currency.twd", "TWD - 新台幣", "Dict", "货币"),
+
+        new("en-US", "dict.currency.mop", "MOP - Macanese pataca", "Dict", "货币"),
+        new("ja-JP", "dict.currency.mop", "MOP - マカオ・パタカ", "Dict", "货币"),
+        new("zh-CN", "dict.currency.mop", "MOP - 澳门元", "Dict", "货币"),
+        new("zh-HK", "dict.currency.mop", "MOP - 澳門元", "Dict", "货币"),
+
+        new("en-US", "dict.currency.krw", "KRW - South Korean won", "Dict", "货币"),
+        new("ja-JP", "dict.currency.krw", "KRW - 韓国ウォン", "Dict", "货币"),
+        new("zh-CN", "dict.currency.krw", "KRW - 韩元", "Dict", "货币"),
+        new("zh-HK", "dict.currency.krw", "KRW - 韓圜", "Dict", "货币"),
+
+        new("en-US", "dict.currency.sgd", "SGD - Singapore dollar", "Dict", "货币"),
+        new("ja-JP", "dict.currency.sgd", "SGD - シンガポールドル", "Dict", "货币"),
+        new("zh-CN", "dict.currency.sgd", "SGD - 新加坡元", "Dict", "货币"),
+        new("zh-HK", "dict.currency.sgd", "SGD - 新加坡元", "Dict", "货币"),
+
+        new("en-US", "dict.currency.thb", "THB - Thai baht", "Dict", "货币"),
+        new("ja-JP", "dict.currency.thb", "THB - タイバーツ", "Dict", "货币"),
+        new("zh-CN", "dict.currency.thb", "THB - 泰铢", "Dict", "货币"),
+        new("zh-HK", "dict.currency.thb", "THB - 泰銖", "Dict", "货币"),
+
+        new("en-US", "dict.currency.myr", "MYR - Malaysian ringgit", "Dict", "货币"),
+        new("ja-JP", "dict.currency.myr", "MYR - マレーシアリンギット", "Dict", "货币"),
+        new("zh-CN", "dict.currency.myr", "MYR - 马来西亚林吉特", "Dict", "货币"),
+        new("zh-HK", "dict.currency.myr", "MYR - 馬來西亞令吉", "Dict", "货币"),
+
+        new("en-US", "dict.currency.vnd", "VND - Vietnamese dong", "Dict", "货币"),
+        new("ja-JP", "dict.currency.vnd", "VND - ベトナムドン", "Dict", "货币"),
+        new("zh-CN", "dict.currency.vnd", "VND - 越南盾", "Dict", "货币"),
+        new("zh-HK", "dict.currency.vnd", "VND - 越南盾", "Dict", "货币"),
+
+        new("en-US", "dict.currency.idr", "IDR - Indonesian rupiah", "Dict", "货币"),
+        new("ja-JP", "dict.currency.idr", "IDR - インドネシアルピア", "Dict", "货币"),
+        new("zh-CN", "dict.currency.idr", "IDR - 印尼盾", "Dict", "货币"),
+        new("zh-HK", "dict.currency.idr", "IDR - 印尼盾", "Dict", "货币"),
+
+        new("en-US", "dict.currency.php", "PHP - Philippine peso", "Dict", "货币"),
+        new("ja-JP", "dict.currency.php", "PHP - フィリピンペソ", "Dict", "货币"),
+        new("zh-CN", "dict.currency.php", "PHP - 菲律宾比索", "Dict", "货币"),
+        new("zh-HK", "dict.currency.php", "PHP - 菲律賓披索", "Dict", "货币"),
+
+        new("en-US", "dict.currency.inr", "INR - Indian rupee", "Dict", "货币"),
+        new("ja-JP", "dict.currency.inr", "INR - インドルピー", "Dict", "货币"),
+        new("zh-CN", "dict.currency.inr", "INR - 印度卢比", "Dict", "货币"),
+        new("zh-HK", "dict.currency.inr", "INR - 印度盧比", "Dict", "货币"),
+
+        new("en-US", "dict.currency.aud", "AUD - Australian dollar", "Dict", "货币"),
+        new("ja-JP", "dict.currency.aud", "AUD - 豪ドル", "Dict", "货币"),
+        new("zh-CN", "dict.currency.aud", "AUD - 澳元", "Dict", "货币"),
+        new("zh-HK", "dict.currency.aud", "AUD - 澳元", "Dict", "货币"),
+
+        new("en-US", "dict.currency.cad", "CAD - Canadian dollar", "Dict", "货币"),
+        new("ja-JP", "dict.currency.cad", "CAD - カナダドル", "Dict", "货币"),
+        new("zh-CN", "dict.currency.cad", "CAD - 加元", "Dict", "货币"),
+        new("zh-HK", "dict.currency.cad", "CAD - 加元", "Dict", "货币"),
+
+        new("en-US", "dict.currency.chf", "CHF - Swiss franc", "Dict", "货币"),
+        new("ja-JP", "dict.currency.chf", "CHF - スイスフラン", "Dict", "货币"),
+        new("zh-CN", "dict.currency.chf", "CHF - 瑞士法郎", "Dict", "货币"),
+        new("zh-HK", "dict.currency.chf", "CHF - 瑞士法郎", "Dict", "货币"),
+
+        new("en-US", "dict.calendar.gregorian", "Gregorian calendar", "Dict", "历法"),
+        new("ja-JP", "dict.calendar.gregorian", "グレゴリオ暦", "Dict", "历法"),
+        new("zh-CN", "dict.calendar.gregorian", "公历", "Dict", "历法"),
+        new("zh-HK", "dict.calendar.gregorian", "公曆", "Dict", "历法"),
+
+        new("en-US", "dict.calendar.japanese", "Japanese calendar", "Dict", "历法"),
+        new("ja-JP", "dict.calendar.japanese", "和暦", "Dict", "历法"),
+        new("zh-CN", "dict.calendar.japanese", "日本和历", "Dict", "历法"),
+        new("zh-HK", "dict.calendar.japanese", "日本和曆", "Dict", "历法"),
+
+        new("en-US", "dict.calendar.korean", "Korean calendar", "Dict", "历法"),
+        new("ja-JP", "dict.calendar.korean", "檀君紀元", "Dict", "历法"),
+        new("zh-CN", "dict.calendar.korean", "韩国檀君纪年", "Dict", "历法"),
+        new("zh-HK", "dict.calendar.korean", "韓國檀君紀年", "Dict", "历法"),
+
+        new("en-US", "dict.calendar.thaibuddhist", "Thai Buddhist calendar", "Dict", "历法"),
+        new("ja-JP", "dict.calendar.thaibuddhist", "タイ仏暦", "Dict", "历法"),
+        new("zh-CN", "dict.calendar.thaibuddhist", "泰国佛历", "Dict", "历法"),
+        new("zh-HK", "dict.calendar.thaibuddhist", "泰國佛曆", "Dict", "历法"),
+
+        new("en-US", "dict.calendar.hijri", "Hijri calendar", "Dict", "历法"),
+        new("ja-JP", "dict.calendar.hijri", "ヒジュラ暦", "Dict", "历法"),
+        new("zh-CN", "dict.calendar.hijri", "伊斯兰历", "Dict", "历法"),
+        new("zh-HK", "dict.calendar.hijri", "伊斯蘭曆", "Dict", "历法"),
+
+        new("en-US", "dict.calendar.umalqura", "Umm al-Qura calendar", "Dict", "历法"),
+        new("ja-JP", "dict.calendar.umalqura", "ウンム・アル＝クラー暦", "Dict", "历法"),
+        new("zh-CN", "dict.calendar.umalqura", "乌姆库拉历", "Dict", "历法"),
+        new("zh-HK", "dict.calendar.umalqura", "烏姆庫拉曆", "Dict", "历法"),
+
+        new("en-US", "dict.calendar.persian", "Persian calendar", "Dict", "历法"),
+        new("ja-JP", "dict.calendar.persian", "ペルシャ暦", "Dict", "历法"),
+        new("zh-CN", "dict.calendar.persian", "波斯历", "Dict", "历法"),
+        new("zh-HK", "dict.calendar.persian", "波斯曆", "Dict", "历法"),
+
+        new("en-US", "dict.calendar.hebrew", "Hebrew calendar", "Dict", "历法"),
+        new("ja-JP", "dict.calendar.hebrew", "ヘブライ暦", "Dict", "历法"),
+        new("zh-CN", "dict.calendar.hebrew", "希伯来历", "Dict", "历法"),
+        new("zh-HK", "dict.calendar.hebrew", "希伯來曆", "Dict", "历法"),
+
+        new("en-US", "dict.transmodule.frontend", "Frontend - Frontend", "Dict", "翻译模块"),
+        new("ja-JP", "dict.transmodule.frontend", "Frontend - フロントエンド", "Dict", "翻译模块"),
+        new("zh-CN", "dict.transmodule.frontend", "Frontend - 前端", "Dict", "翻译模块"),
+        new("zh-HK", "dict.transmodule.frontend", "Frontend - 前端", "Dict", "翻译模块"),
+
+        new("en-US", "dict.transmodule.ui", "Ui - UI text", "Dict", "翻译模块"),
+        new("ja-JP", "dict.transmodule.ui", "Ui - 画面文言", "Dict", "翻译模块"),
+        new("zh-CN", "dict.transmodule.ui", "Ui - 界面文案", "Dict", "翻译模块"),
+        new("zh-HK", "dict.transmodule.ui", "Ui - 介面文案", "Dict", "翻译模块"),
+
+        new("en-US", "dict.transmodule.entity", "Entity - Entities and fields", "Dict", "翻译模块"),
+        new("ja-JP", "dict.transmodule.entity", "Entity - エンティティと項目", "Dict", "翻译模块"),
+        new("zh-CN", "dict.transmodule.entity", "Entity - 实体与字段", "Dict", "翻译模块"),
+        new("zh-HK", "dict.transmodule.entity", "Entity - 實體與欄位", "Dict", "翻译模块"),
+
+        new("en-US", "dict.transmodule.dict", "Dict - Dictionary data", "Dict", "翻译模块"),
+        new("ja-JP", "dict.transmodule.dict", "Dict - 辞書データ", "Dict", "翻译模块"),
+        new("zh-CN", "dict.transmodule.dict", "Dict - 字典数据", "Dict", "翻译模块"),
+        new("zh-HK", "dict.transmodule.dict", "Dict - 字典資料", "Dict", "翻译模块"),
+
+        new("en-US", "dict.transmodule.user", "User - Roles and users", "Dict", "翻译模块"),
+        new("ja-JP", "dict.transmodule.user", "User - ロールとユーザー", "Dict", "翻译模块"),
+        new("zh-CN", "dict.transmodule.user", "User - 角色与用户", "Dict", "翻译模块"),
+        new("zh-HK", "dict.transmodule.user", "User - 角色與用戶", "Dict", "翻译模块"),
+
+        new("en-US", "dict.transmodule.culture", "Culture - Culture names", "Dict", "翻译模块"),
+        new("ja-JP", "dict.transmodule.culture", "Culture - 言語名", "Dict", "翻译模块"),
+        new("zh-CN", "dict.transmodule.culture", "Culture - 语言名称", "Dict", "翻译模块"),
+        new("zh-HK", "dict.transmodule.culture", "Culture - 語言名稱", "Dict", "翻译模块"),
 
     ];
 

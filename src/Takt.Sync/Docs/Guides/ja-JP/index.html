@@ -32,7 +32,7 @@
 <body>
   <header>
     <h1>データ同期 — ヘルプ</h1>
-    <p>タクトを算出 · バランスを調整 · 生産ラインを安定化</p>
+    <p>タクト · バランス · 安定稼働</p>
     <p>SQL は原文のままスクリプトとして保存し、Hangfire の予定で SqlSugar が実行します。</p>
   </header>
   <nav>
@@ -88,7 +88,7 @@
       <li>毎日 7:00 に、現在有効なスクリプトを順に実行します。</li>
       <li>同時に実行できるのは 1 件です。</li>
     </ul>
-    <p><strong>ログ</strong>：実行のたびに <code>Takt_Wpf_DataSync_RunLog</code> へ、SQL の控え、起動方法、影響行数、メッセージを書き込みます。メッセージは <code>GO</code> ごとに手順、行数、<code>PRINT</code> を出します。</p>
+    <p><strong>ログ</strong>：実行のたびに <code>Takt_Wpf_DataSync_ScriptLog</code> へ、SQL の控え、起動方法、影響行数、メッセージを書き込みます。メッセージは <code>GO</code> ごとに手順、行数、<code>PRINT</code> を出します。</p>
 
     <h2 id="config">設定ファイル</h2>
     <table>

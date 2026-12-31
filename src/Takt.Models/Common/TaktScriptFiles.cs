@@ -4,7 +4,7 @@
 // 文件名称：TaktScriptFiles.cs
 // 创建时间：2026-12-29
 // 创建人：Takt365(Cursor AI)
-// 功能描述：按脚本类型读取单个 SQL 文件原文或语句原文。
+// 功能描述：按脚本类型读写单个 SQL 文件原文或语句原文。
 //
 // 版权信息：Copyright (c) 2026 Takt All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -17,11 +17,10 @@ using Takt.Models.Helpers;
 namespace Takt.Models.Common;
 
 /// <summary>
-/// SQL 脚本原文读取。
+/// SQL 脚本原文读写。
 /// </summary>
 /// <remarks>
-/// 单个 SQL 文件从运行目录 scripts 读取文件原文，不改写。
-/// FileName 为空时，按脚本名称对照 scripts 文件头中的脚本名称定位文件。
+/// 单个 SQL 文件从运行目录 scripts 读取或写入文件原文，不改写。
 /// SQL 语句返回表内 SqlText。
 /// </remarks>
 public static class TaktScriptFiles
@@ -48,71 +47,11 @@ public static class TaktScriptFiles
     /// <param name="sqlText">
     /// 语句原文。
     /// </param>
-    /// <param name="scriptName">
-    /// 脚本名称。FileName 为空时用于对照 scripts 文件头。
-    /// </param>
     /// <returns>
     /// 文件原文或语句原文。
     /// </returns>
-    public static string ReadOriginal(string? scriptType, string? fileName, string? sqlText, string? scriptName = null)
-    {
-        var resolved = ResolveFileName(scriptType, fileName, scriptName);
-        if (TaktScriptTypes.IsFile(scriptType) || !TaktStringHelper.IsNullOrWhiteSpace(resolved))
-            return ReadFile(resolved);
-        return sqlText ?? string.Empty;
-    }
-
-    /// <summary>
-    /// 解析单个 SQL 文件名。
-    /// </summary>
-    /// <param name="scriptType">
-    /// 脚本类型编码或字典名称。
-    /// </param>
-    /// <param name="fileName">
-    /// 表内文件名。
-    /// </param>
-    /// <param name="scriptName">
-    /// 脚本名称。
-    /// </param>
-    /// <returns>
-    /// 文件名；语句脚本且找不到对照文件时为空。
-    /// </returns>
-    public static string ResolveFileName(string? scriptType, string? fileName, string? scriptName)
-    {
-        var name = Path.GetFileName((fileName ?? string.Empty).Trim());
-        if (!TaktStringHelper.IsNullOrWhiteSpace(name))
-            return name;
-        if (TaktScriptTypes.IsFile(scriptType))
-            return name;
-
-        return FindFileNameByScriptName(scriptName) ?? string.Empty;
-    }
-
-    /// <summary>
-    /// 按脚本名称对照运行目录 scripts 中的文件。
-    /// </summary>
-    /// <param name="scriptName">
-    /// 脚本名称，对应文件头「脚本名称」。
-    /// </param>
-    /// <returns>
-    /// 文件名；没有对照文件时为 null。
-    /// </returns>
-    public static string? FindFileNameByScriptName(string? scriptName)
-    {
-        var expected = (scriptName ?? string.Empty).Trim();
-        if (TaktStringHelper.IsNullOrWhiteSpace(expected) || !Directory.Exists(FolderPath))
-            return null;
-
-        foreach (var file in Directory.GetFiles(FolderPath, "*.sql").OrderBy(path => Path.GetFileName(path), StringComparer.OrdinalIgnoreCase))
-        {
-            var text = File.ReadAllText(file, Encoding.UTF8);
-            var headerName = ReadHeaderValue(text, "脚本名称") ?? Path.GetFileNameWithoutExtension(file);
-            if (string.Equals(headerName, expected, StringComparison.OrdinalIgnoreCase))
-                return Path.GetFileName(file);
-        }
-
-        return null;
-    }
+    public static string ReadOriginal(string? scriptType, string? fileName, string? sqlText)
+        => TaktScriptTypes.IsFile(scriptType) ? ReadFile(fileName) : sqlText ?? string.Empty;
 
     /// <summary>
     /// 读取单个 SQL 文件原文。
@@ -130,6 +69,59 @@ public static class TaktScriptFiles
             throw new InvalidOperationException("ui.text.sqlfilenotfound.error");
 
         return File.ReadAllText(path, Encoding.UTF8);
+    }
+
+    /// <summary>
+    /// 把单个 SQL 文件原文写入运行目录 scripts。
+    /// </summary>
+    /// <param name="fileName">
+    /// 文件名。
+    /// </param>
+    /// <param name="sqlText">
+    /// 文件原文。
+    /// </param>
+    /// <remarks>
+    /// 目录不存在时创建。按 UTF-8 写入，不改写原文。
+    /// </remarks>
+    public static void WriteFile(string? fileName, string? sqlText)
+    {
+        if (TaktStringHelper.IsNullOrWhiteSpace(sqlText))
+            throw new InvalidOperationException("ui.text.sqltext.required");
+
+        var path = ResolvePath(NormalizeFileName(fileName));
+        Directory.CreateDirectory(FolderPath);
+        File.WriteAllText(path, sqlText, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+    }
+
+    /// <summary>
+    /// 整理单个 SQL 文件名。
+    /// </summary>
+    /// <param name="fileName">
+    /// 用户输入的文件名。
+    /// </param>
+    /// <returns>
+    /// 不含路径的文件名。
+    /// </returns>
+    /// <remarks>
+    /// 没有扩展名时补 .sql。只允许 .sql 与 .txt。
+    /// </remarks>
+    public static string NormalizeFileName(string? fileName)
+    {
+        var name = Path.GetFileName((fileName ?? string.Empty).Trim());
+        if (TaktStringHelper.IsNullOrWhiteSpace(name))
+            throw new InvalidOperationException("ui.text.sqlfilename.required");
+        if (name.Contains("..", StringComparison.Ordinal))
+            throw new InvalidOperationException("ui.text.sqlfilename.invalid");
+
+        if (TaktStringHelper.IsNullOrWhiteSpace(Path.GetExtension(name)))
+            name += ".sql";
+
+        var extension = Path.GetExtension(name);
+        if (!string.Equals(extension, ".sql", StringComparison.OrdinalIgnoreCase)
+            && !string.Equals(extension, ".txt", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("ui.text.sqlfilename.invalid");
+
+        return name;
     }
 
     /// <summary>
@@ -170,29 +162,12 @@ public static class TaktScriptFiles
     /// <param name="fileName">
     /// 文件名或绝对路径。
     /// </param>
-    /// <param name="fallback">
-    /// 无法解析时的排序号。
-    /// </param>
     /// <returns>
-    /// 文件头执行顺序；无法解析时按文件名前两位数字乘 10，否则返回 fallback。
+    /// 文件头执行顺序。
     /// </returns>
-    public static int ReadSortOrder(string? fileName, int fallback)
-    {
-        try
-        {
-            var text = ReadFile(fileName);
-            var header = ReadHeaderValue(text, "执行顺序");
-            if (int.TryParse(header, out var sortOrder))
-                return sortOrder;
-
-            var digits = new string(Path.GetFileName(fileName ?? string.Empty).TakeWhile(char.IsDigit).ToArray());
-            return int.TryParse(digits, out var fileNo) ? fileNo * 10 : fallback;
-        }
-        catch (Exception)
-        {
-            return fallback;
-        }
-    }
+    public static int ReadSortOrder(string? fileName)
+        => int.Parse(ReadHeaderValue(ReadFile(fileName), "执行顺序")
+            ?? throw new InvalidOperationException("脚本文件头缺少执行顺序：" + fileName));
 
     /// <summary>
     /// 把选中的 SQL 文件放到运行目录 scripts，并返回文件名。

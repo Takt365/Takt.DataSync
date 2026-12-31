@@ -6,7 +6,7 @@
   <img src="src/Takt.Sync/Assets/takt-sync.png" alt="Data Sync" width="96" />
 </p>
 
-<p align="center"><strong>Calculate takt · Balance the line · Stabilize production</strong></p>
+<p align="center"><strong>Takt · Balance · Stability</strong></p>
 
 Store SQL as written. Run it on a Hangfire schedule through SqlSugar.
 
@@ -67,7 +67,7 @@ Setup first checks the installed OS, architecture, .NET Desktop Runtime 8.0 or l
 | Home | Shortcuts to Scripts, Scheduling, and Logs. |
 | Settings | Tabs: Configs and Passwords. Configs shows the current database. Passwords re-encrypts the database password for the current Windows user. |
 | Scripts | Create, edit, import, delete, and run one script. SQL is kept as written. |
-| Scheduling | Start or stop Hangfire, run all enabled scripts once, and read the execution log. |
+| Scheduling | Start or stop Hangfire, run all enabled scripts once, and read the script log. |
 | Help | Tabs: Docs, License, About, and System Info. |
 
 While the schedule is on, Execute is unavailable. Stop the schedule first.
@@ -91,13 +91,13 @@ While the schedule is on, Execute is unavailable. Stop the schedule first.
 
 **Logs**
 
-- Each run writes `Takt_Wpf_DataSync_RunLog`: script id, name, SQL snapshot, trigger (`schedule` or `manual`), start, finish, affected rows, elapsed time, success, and message.
+- Each run writes `Takt_Wpf_DataSync_ScriptLog`: script id, name, SQL snapshot, trigger (`schedule` or `manual`), start, finish, affected rows, elapsed time, success, and message.
 - The message lists each `GO` batch: step text, row count, and any `PRINT` output.
-- Logs also keep operation log and runtime log tabs.
+- System logs include login, operation, script, and run log tabs.
 
 **Tables**
 
-- When `Database:InitDb=true`, create the Auth tables, including `Takt_Wpf_DataSync_Script` and `Takt_Wpf_DataSync_RunLog`.
+- When `Database:InitDb=true`, create the Auth tables, including `Takt_Wpf_DataSync_Script` and `Takt_Wpf_DataSync_ScriptLog`.
 - User SQL runs against the connected database as written. The app does not create or alter those business tables.
 
 ---

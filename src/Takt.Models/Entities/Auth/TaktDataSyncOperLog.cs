@@ -22,11 +22,35 @@ namespace Takt.Models.Entities.Auth;
 /// </summary>
 /// <remarks>
 /// 表名：Takt_Wpf_DataSync_OperLog。
-/// InitDb 开启时与 Takt_Wpf_DataSync、文件日志、权限表、多语言表一起 CodeFirst。
+/// InitDb 开启时与 Takt_Wpf_DataSync、脚本日志、权限表、多语言表一起 CodeFirst。
 /// </remarks>
 [SugarTable("Takt_Wpf_DataSync_OperLog", "操作日志表")]
 public class TaktDataSyncOperLog : TaktAuditEntityBase
 {
+    /// <summary>
+    /// 操作模块。
+    /// </summary>
+    [SugarColumn(ColumnName = "OperModule", ColumnDescription = "操作模块", Length = 100, ColumnDataType = "nvarchar", IsNullable = true)]
+    public string? OperModule { get; set; }
+
+    /// <summary>
+    /// 操作用户。
+    /// </summary>
+    [SugarColumn(ColumnName = "OperUser", ColumnDescription = "操作用户", Length = 200, ColumnDataType = "nvarchar", IsNullable = true)]
+    public string? OperUser { get; set; }
+
+    /// <summary>
+    /// 操作 IP。
+    /// </summary>
+    [SugarColumn(ColumnName = "OperIp", ColumnDescription = "操作 IP", Length = 200, ColumnDataType = "nvarchar", IsNullable = true)]
+    public string? OperIp { get; set; }
+
+    /// <summary>
+    /// 操作时间。
+    /// </summary>
+    [SugarColumn(ColumnName = "OperTime", ColumnDescription = "操作时间", ColumnDataType = "datetime", IsNullable = true)]
+    public DateTime? OperTime { get; set; }
+
     /// <summary>
     /// 操作类型。
     /// </summary>

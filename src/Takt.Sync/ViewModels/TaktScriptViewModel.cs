@@ -30,9 +30,9 @@ namespace Takt.Sync.ViewModels;
 /// SQL 脚本页视图模型。
 /// </summary>
 /// <remarks>
-/// 单个 SQL 文件保存 FileName，读取时取文件原文。
+/// 单个 SQL 文件保存 FileName，并把原文写入运行目录 scripts。
 /// SQL 语句保存 SqlText。导入 .sql 时登记为独立文件。
-/// 新增与编辑使用字段录入弹窗。
+/// 新增与编辑都显示 SQL 原文，语句和文件都可以修改与新增。
 /// </remarks>
 public partial class TaktScriptViewModel : ObservableObject
 {
@@ -187,7 +187,19 @@ public partial class TaktScriptViewModel : ObservableObject
     /// 脚本行。
     /// </param>
     public async Task EditAsync(TaktDataSyncScriptDto row)
-        => await PromptSaveAsync(row, row.ScriptName, row.ScriptType, row.FileName, row.SqlText);
+    {
+        try
+        {
+            var full = await _scripts.GetDataSyncScriptByIdAsync(row.Id)
+                ?? throw new InvalidOperationException("ui.text.recorddoesnotexist.message");
+            await PromptSaveAsync(full, full.ScriptName, full.ScriptType, full.FileName, full.SqlText);
+        }
+        catch (Exception ex)
+        {
+            StatusText = ex.Message;
+            await _dialogs.ShowErrorAsync("ui.text.savefailed.error", ex.Message);
+        }
+    }
 
     /// <summary>
     /// 删除当前选中脚本。
@@ -344,7 +356,9 @@ public partial class TaktScriptViewModel : ObservableObject
                 new TaktDialogField("ui.text.sequencenumber.label", (row?.SortOrder ?? 0).ToString()),
                 new TaktDialogField("ui.text.enabled.label", (row?.IsEnabled ?? 1).ToString(), false, true, dict: TaktQueryDicts.FlagDict),
                 new TaktDialogField("ui.text.remark.label", row?.Remark ?? string.Empty),
-                new TaktDialogField("ui.text.sqltext.label", sqlText, false, false, isMultiline: true)
+                new TaktDialogField("ui.text.sqltext.label", sqlText, false, true, isMultiline: true),
+                new TaktDialogField("ui.text.cron.label", row?.Cron ?? string.Empty),
+                new TaktDialogField("ui.text.extfield.label", row?.ExtField ?? string.Empty)
             ]);
         if (values is null)
             return;
@@ -367,7 +381,7 @@ public partial class TaktScriptViewModel : ObservableObject
         {
             var scriptType = TaktScriptTypes.Normalize(values[1]);
             if (!TryParseSortOrder(values[3], out var sortOrder))
-                throw new InvalidOperationException("ui.text.sequencenumber.label");
+                throw new InvalidOperationException("ui.text.sortorder.invalid");
 
             if (row is null)
             {
@@ -376,7 +390,8 @@ public partial class TaktScriptViewModel : ObservableObject
                     ScriptName = values[0].Trim(),
                     ScriptType = scriptType,
                     FileName = values[2].Trim(),
-                    Cron = string.Empty,
+                    Cron = values[7].Trim(),
+                    ExtField = values[8],
                     SortOrder = sortOrder,
                     IsEnabled = ParseFlag(values[4]),
                     Remark = values[5].Trim(),
@@ -391,7 +406,8 @@ public partial class TaktScriptViewModel : ObservableObject
                     ScriptName = values[0].Trim(),
                     ScriptType = scriptType,
                     FileName = values[2].Trim(),
-                    Cron = string.Empty,
+                    Cron = values[7].Trim(),
+                    ExtField = values[8],
                     SortOrder = sortOrder,
                     IsEnabled = ParseFlag(values[4]),
                     Remark = values[5].Trim(),
@@ -475,7 +491,7 @@ public partial class TaktScriptViewModel : ObservableObject
     {
         if (_rbac.TryDemand(permCode, out var deny))
             return true;
-        await _dialogs.ShowErrorAsync("ui.text.insufficientPerms.message", deny);
+        await _dialogs.ShowErrorAsync("ui.text.insufficientperms.message", deny);
         return false;
     }
 
@@ -495,7 +511,7 @@ public partial class TaktScriptViewModel : ObservableObject
             return 1;
         if (text is "0" or "否" || text.Equals("false", StringComparison.OrdinalIgnoreCase) || text.Equals("n", StringComparison.OrdinalIgnoreCase))
             return 0;
-        throw new InvalidOperationException("ui.text.enabled.label");
+        throw new InvalidOperationException("ui.text.enabledflag.invalid");
     }
 
     /// <summary>

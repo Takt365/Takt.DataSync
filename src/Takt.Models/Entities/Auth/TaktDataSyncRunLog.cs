@@ -2,9 +2,9 @@
 // 项目名称：节拍·Takt.DataSync
 // 命名空间：Takt.Models.Entities.Auth
 // 文件名称：TaktDataSyncRunLog.cs
-// 创建时间：2026-12-29
+// 创建时间：2026-12-31
 // 创建人：Takt365(Cursor AI)
-// 功能描述：脚本执行日志，对应数据表 Takt_Wpf_DataSync_RunLog。
+// 功能描述：执行日志表 Takt_Wpf_DataSync_RunLog。
 //
 // 版权信息：Copyright (c) 2026 Takt All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -15,83 +15,89 @@ using SqlSugar;
 namespace Takt.Models.Entities.Auth;
 
 /// <summary>
-/// 脚本执行日志。
+/// 执行日志。
 /// </summary>
 /// <remarks>
 /// 表名：Takt_Wpf_DataSync_RunLog。
-/// TriggerKind：schedule=定时，manual=手工。
-/// OperStatus：0=失败，1=成功。
-/// SqlText 保存执行当时的脚本原文快照。
+/// LogLevel：VRB=详细，DBG=调试，INF=信息，WRN=警告，ERR=错误，FTL=致命。
+/// 仅保留最近一个月的记录。
 /// </remarks>
-[SugarTable("Takt_Wpf_DataSync_RunLog", "脚本执行日志")]
+[SugarTable("Takt_Wpf_DataSync_RunLog", "执行日志表")]
+[SugarIndex("IX_Takt_Wpf_DataSync_RunLog_LoggedAt", nameof(LoggedAt), OrderByType.Desc, false)]
 public class TaktDataSyncRunLog : TaktAuditEntityBase
 {
     /// <summary>
-    /// 脚本主键。
+    /// 日志时间。
     /// </summary>
-    [SugarColumn(ColumnName = "ScriptId", ColumnDescription = "脚本主键", ColumnDataType = "bigint", IsNullable = false, DefaultValue = "0")]
-    public long ScriptId { get; set; } = 0;
+    [SugarColumn(ColumnName = "LoggedAt", ColumnDescription = "日志时间", ColumnDataType = "datetime", IsNullable = false)]
+    public DateTime LoggedAt { get; set; } = DateTime.Now;
 
     /// <summary>
-    /// 脚本名称。
-    /// </summary>
-    [SugarColumn(ColumnName = "ScriptName", ColumnDescription = "脚本名称", Length = 200, ColumnDataType = "nvarchar", IsNullable = false)]
-    public string ScriptName { get; set; } = string.Empty;
-
-    /// <summary>
-    /// SQL 原文快照。
-    /// </summary>
-    [SugarColumn(ColumnName = "SqlText", ColumnDescription = "SQL原文快照", ColumnDataType = "nvarchar(max)", Length = -1, IsNullable = false)]
-    public string SqlText { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 触发方式。
+    /// 日志级别。
     /// </summary>
     /// <remarks>
-    /// schedule=定时，manual=手工。
+    /// VRB=详细，DBG=调试，INF=信息，WRN=警告，ERR=错误，FTL=致命。
     /// </remarks>
-    [SugarColumn(ColumnName = "TriggerKind", ColumnDescription = "触发方式", Length = 20, ColumnDataType = "nvarchar", IsNullable = false)]
-    public string TriggerKind { get; set; } = string.Empty;
+    [SugarColumn(ColumnName = "LogLevel", ColumnDescription = "日志级别", Length = 10, ColumnDataType = "nvarchar", IsNullable = false)]
+    public string LogLevel { get; set; } = string.Empty;
 
     /// <summary>
-    /// 开始时间。
+    /// 日志来源。
     /// </summary>
-    [SugarColumn(ColumnName = "StartedAt", ColumnDescription = "开始时间", ColumnDataType = "datetime", IsNullable = false)]
-    public DateTime StartedAt { get; set; } = DateTime.Now;
+    [SugarColumn(ColumnName = "LogSource", ColumnDescription = "日志来源", Length = 200, ColumnDataType = "nvarchar", IsNullable = false)]
+    public string LogSource { get; set; } = string.Empty;
 
     /// <summary>
-    /// 结束时间。
+    /// 日志内容。
     /// </summary>
-    [SugarColumn(ColumnName = "FinishedAt", ColumnDescription = "结束时间", ColumnDataType = "datetime", IsNullable = true)]
-    public DateTime? FinishedAt { get; set; }
+    [SugarColumn(ColumnName = "LogMessage", ColumnDescription = "日志内容", Length = -1, ColumnDataType = "nvarchar", IsNullable = false)]
+    public string LogMessage { get; set; } = string.Empty;
 
     /// <summary>
-    /// 受影响行数。
+    /// 异常信息。
     /// </summary>
-    /// <remarks>
-    /// SELECT 或 WITH 返回结果行数；其余语句返回受影响行数。
-    /// </remarks>
-    [SugarColumn(ColumnName = "AffectedRows", ColumnDescription = "受影响行数", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int AffectedRows { get; set; } = 0;
+    [SugarColumn(ColumnName = "ExceptionText", ColumnDescription = "异常信息", Length = -1, ColumnDataType = "nvarchar", IsNullable = false)]
+    public string ExceptionText { get; set; } = string.Empty;
 
     /// <summary>
-    /// 耗时毫秒。
+    /// 登录用户。
     /// </summary>
-    [SugarColumn(ColumnName = "ElapsedMs", ColumnDescription = "耗时毫秒", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int ElapsedMs { get; set; } = 0;
+    [SugarColumn(ColumnName = "UserCode", ColumnDescription = "登录用户", Length = 100, ColumnDataType = "nvarchar", IsNullable = false)]
+    public string UserCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 操作状态。
+    /// 会话标识。
     /// </summary>
-    /// <remarks>
-    /// 0=失败，1=成功。
-    /// </remarks>
-    [SugarColumn(ColumnName = "OperStatus", ColumnDescription = "操作状态", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int OperStatus { get; set; } = 0;
+    [SugarColumn(ColumnName = "SessionId", ColumnDescription = "会话标识", Length = 40, ColumnDataType = "nvarchar", IsNullable = false)]
+    public string SessionId { get; set; } = string.Empty;
 
     /// <summary>
-    /// 处理消息。
+    /// 进程 ID。
     /// </summary>
-    [SugarColumn(ColumnName = "Message", ColumnDescription = "处理消息", Length = -1, ColumnDataType = "nvarchar", IsNullable = false)]
-    public string Message { get; set; } = string.Empty;
+    [SugarColumn(ColumnName = "ProcessId", ColumnDescription = "进程 ID", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
+    public int ProcessId { get; set; } = 0;
+
+    /// <summary>
+    /// 线程 ID。
+    /// </summary>
+    [SugarColumn(ColumnName = "ThreadId", ColumnDescription = "线程 ID", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
+    public int ThreadId { get; set; } = 0;
+
+    /// <summary>
+    /// 本机 IP。
+    /// </summary>
+    [SugarColumn(ColumnName = "LogIp", ColumnDescription = "本机 IP", Length = 200, ColumnDataType = "nvarchar", IsNullable = false)]
+    public string LogIp { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 机器名。
+    /// </summary>
+    [SugarColumn(ColumnName = "MachineName", ColumnDescription = "机器名", Length = 100, ColumnDataType = "nvarchar", IsNullable = false)]
+    public string MachineName { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 程序版本。
+    /// </summary>
+    [SugarColumn(ColumnName = "AppVersion", ColumnDescription = "程序版本", Length = 50, ColumnDataType = "nvarchar", IsNullable = false)]
+    public string AppVersion { get; set; } = string.Empty;
 }

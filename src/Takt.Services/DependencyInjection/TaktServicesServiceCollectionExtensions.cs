@@ -30,7 +30,7 @@ namespace Takt.Services.DependencyInjection;
 public static class TaktServicesServiceCollectionExtensions
 {
     /// <summary>
-    /// 注册本机信息、操作日志、种子、权限、多语言、脚本与执行日志。
+    /// 注册本机信息、操作日志、种子、权限、多语言、脚本与脚本日志。
     /// </summary>
     /// <param name="services">
     /// 服务集合。
@@ -44,9 +44,11 @@ public static class TaktServicesServiceCollectionExtensions
             .Map(dest => dest.OperStatusText, src => TaktResultDict.DisplayName(src.OperStatus == 1));
         TypeAdapterConfig<TaktDataSyncOperLog, TaktDataSyncOperLogExportDto>.NewConfig()
             .Map(dest => dest.OperStatusText, src => TaktResultDict.DisplayName(src.OperStatus == 1));
-        TypeAdapterConfig<TaktDataSyncRunLog, TaktDataSyncRunLogDto>.NewConfig()
+        TypeAdapterConfig<TaktDataSyncScriptLog, TaktDataSyncScriptLogDto>.NewConfig()
             .Map(dest => dest.OperStatusText, src => TaktResultDict.DisplayName(src.OperStatus == 1));
-        services.AddSingleton<ITaktRuntimeLogService, TaktRuntimeLogService>();
+        services.AddSingleton<ITaktDataSyncRunLogService, TaktDataSyncRunLogService>();
+        services.AddSingleton<ITaktDataSyncLoginLogService, TaktDataSyncLoginLogService>();
+        services.AddSingleton<ITaktLogMaintenanceService, TaktLogMaintenanceService>();
         services.AddSingleton<ITaktHostInfoService, TaktHostInfoService>();
         services.AddSingleton<ITaktDataSyncOperLogService, TaktDataSyncOperLogService>();
         services.AddSingleton<ITaktSeedService, TaktSeedService>();
@@ -57,7 +59,7 @@ public static class TaktServicesServiceCollectionExtensions
         services.AddSingleton<ITaktDataSyncCultureService, TaktDataSyncCultureService>();
         services.AddSingleton<ITaktDataSyncTranslationService, TaktDataSyncTranslationService>();
         services.AddSingleton<ITaktDataSyncScriptService, TaktDataSyncScriptService>();
-        services.AddSingleton<ITaktDataSyncRunLogService, TaktDataSyncRunLogService>();
+        services.AddSingleton<ITaktDataSyncScriptLogService, TaktDataSyncScriptLogService>();
         services.AddSingleton<ITaktScriptRunService, TaktScriptRunService>();
         services.AddSingleton<ITaktDataSyncRoleMenuService, TaktDataSyncRoleMenuService>();
         services.AddSingleton<ITaktDataSyncRoleService, TaktDataSyncRoleService>();

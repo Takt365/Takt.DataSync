@@ -1,4 +1,4 @@
--- ========================================
+﻿-- ========================================
 -- 项目名称：节拍·Takt.DataSync
 -- 文件名称：06-leanfine-sync-master.sql
 -- 创建时间：2026-12-29
@@ -6,12 +6,12 @@
 -- 脚本名称：LeanFine_Pord 同步主数据
 -- 执行顺序：60
 -- 功能说明：
---   按原脚本顺序：机种仕向、工时、物料、Sap_Data 设变子件去重、INVMB、LeanFine 订单去重、设变完成数量补 0。
+--   按原脚本顺序：机种仕向、工时、物料、INVMB、LeanFine 订单去重、设变完成数量补 0。
 --   主数据用 MERGE。已有行保留 GUID，只更新变化字段。源端消失的业务键保留不动。
 --   物料已有行保留 LeanFine GUID，新行沿用 Sap_Data GUID。INVMB 只同步成品 FERT。
 -- 涉及库表：
 --   LeanFine_Pord.dbo.PP_SapModelDest / PP_SapManhour / PP_SapMaterial / PP_SapOrder
---   Sap_Data.dbo.PP_SapModelDest / PP_SapManhour / PP_SapMaterial / PP_SapEcnSub / PP_SapEcn
+--   Sap_Data.dbo.PP_SapModelDest / PP_SapManhour / PP_SapMaterial / PP_SapEcn
 --   LeanSerial.dbo.DTASSET_INVMB
 -- 日志说明：每步 PRINT 影响行数。单独一行的 GO 拆成一批。
 -- ========================================
@@ -55,7 +55,7 @@ BEGIN TRY
             N'', N'', N'', N'', N'', N'',
             0, 0, 0, 0, 0, 0,
             src.[isDelete], LEFT(src.[Remark], 400), src.[Creator], src.[CreateTime], src.[Modifier], src.[ModifyTime]
-        )
+        );
     PRINT N'06.01 PP_SapModelDest MERGE：' + CAST(@@ROWCOUNT AS nvarchar(20)) + N' 行';
 
     COMMIT;
@@ -67,19 +67,14 @@ BEGIN CATCH
 END CATCH;
 GO
 
--- 06.02 目标工时按工厂+去前导0物料+工序去重，保留最大 GUID
+-- 06.02 目标工时按工厂+物料+工序去重，保留最大 GUID
 ;WITH dup AS
 (
     SELECT ROW_NUMBER() OVER
     (
         PARTITION BY
             [D_SAP_ZPBLD_Z001],
-            CASE
-                WHEN NULLIF([D_SAP_ZPBLD_Z002], N'') IS NOT NULL
-                 AND PATINDEX(N'%[^0-9]%', [D_SAP_ZPBLD_Z002]) = 0
-                THEN CAST(CONVERT(bigint, [D_SAP_ZPBLD_Z002]) AS nvarchar(50))
-                ELSE [D_SAP_ZPBLD_Z002]
-            END,
+            [D_SAP_ZPBLD_Z002],
             [D_SAP_ZPBLD_Z003]
         ORDER BY [GUID] DESC
     ) AS rn
@@ -99,12 +94,7 @@ BEGIN TRY
         SELECT
             src0.[GUID],
             src0.[D_SAP_ZPBLD_Z001],
-            CASE
-                WHEN NULLIF(src0.[D_SAP_ZPBLD_Z002], N'') IS NOT NULL
-                 AND PATINDEX(N'%[^0-9]%', src0.[D_SAP_ZPBLD_Z002]) = 0
-                THEN CAST(CONVERT(bigint, src0.[D_SAP_ZPBLD_Z002]) AS nvarchar(50))
-                ELSE src0.[D_SAP_ZPBLD_Z002]
-            END AS [D_SAP_ZPBLD_Z002],
+            src0.[D_SAP_ZPBLD_Z002],
             src0.[D_SAP_ZPBLD_Z003],
             src0.[D_SAP_ZPBLD_Z004],
             src0.[D_SAP_ZPBLD_Z005],
@@ -121,12 +111,7 @@ BEGIN TRY
             (
                 PARTITION BY
                     src0.[D_SAP_ZPBLD_Z001],
-                    CASE
-                        WHEN NULLIF(src0.[D_SAP_ZPBLD_Z002], N'') IS NOT NULL
-                         AND PATINDEX(N'%[^0-9]%', src0.[D_SAP_ZPBLD_Z002]) = 0
-                        THEN CAST(CONVERT(bigint, src0.[D_SAP_ZPBLD_Z002]) AS nvarchar(50))
-                        ELSE src0.[D_SAP_ZPBLD_Z002]
-                    END,
+                    src0.[D_SAP_ZPBLD_Z002],
                     src0.[D_SAP_ZPBLD_Z003]
                 ORDER BY src0.[GUID] DESC
             ) AS rn
@@ -135,12 +120,7 @@ BEGIN TRY
     MERGE [LeanFine_Pord].[dbo].[PP_SapManhour] AS dest
     USING (SELECT * FROM src WHERE rn = 1) AS src
         ON dest.[D_SAP_ZPBLD_Z001] = src.[D_SAP_ZPBLD_Z001]
-       AND CASE
-                WHEN NULLIF(dest.[D_SAP_ZPBLD_Z002], N'') IS NOT NULL
-                 AND PATINDEX(N'%[^0-9]%', dest.[D_SAP_ZPBLD_Z002]) = 0
-                THEN CAST(CONVERT(bigint, dest.[D_SAP_ZPBLD_Z002]) AS nvarchar(50))
-                ELSE dest.[D_SAP_ZPBLD_Z002]
-            END = src.[D_SAP_ZPBLD_Z002]
+       AND dest.[D_SAP_ZPBLD_Z002] = src.[D_SAP_ZPBLD_Z002]
        AND dest.[D_SAP_ZPBLD_Z003] = src.[D_SAP_ZPBLD_Z003]
     WHEN MATCHED AND EXISTS
     (
@@ -181,7 +161,7 @@ BEGIN TRY
             N'', N'', N'', N'', N'', N'',
             0, 0, 0, 0, 0, 0,
             src.[isDelete], src.[Remark], src.[Creator], src.[CreateTime], src.[Modifier], src.[ModifyTime]
-        )
+        );
     PRINT N'06.03 PP_SapManhour MERGE：' + CAST(@@ROWCOUNT AS nvarchar(20)) + N' 行';
 
     COMMIT;
@@ -193,18 +173,12 @@ BEGIN CATCH
 END CATCH;
 GO
 
--- 06.04 目标物料按去前导0物料号去重，保留最大 GUID
+-- 06.04 目标物料按物料号去重，保留最大 GUID
 ;WITH dup AS
 (
     SELECT ROW_NUMBER() OVER
     (
-        PARTITION BY
-            CASE
-                WHEN NULLIF([D_SAP_ZCA1D_Z002], N'') IS NOT NULL
-                 AND PATINDEX(N'%[^0-9]%', [D_SAP_ZCA1D_Z002]) = 0
-                THEN CAST(CONVERT(bigint, [D_SAP_ZCA1D_Z002]) AS nvarchar(50))
-                ELSE [D_SAP_ZCA1D_Z002]
-            END
+        PARTITION BY [D_SAP_ZCA1D_Z002]
         ORDER BY [GUID] DESC
     ) AS rn
     FROM [LeanFine_Pord].[dbo].[PP_SapMaterial]
@@ -224,12 +198,7 @@ BEGIN TRY
         SELECT
             src0.[GUID],
             src0.[D_SAP_ZCA1D_Z001],
-            CASE
-                WHEN NULLIF(src0.[D_SAP_ZCA1D_Z002], N'') IS NOT NULL
-                 AND PATINDEX(N'%[^0-9]%', src0.[D_SAP_ZCA1D_Z002]) = 0
-                THEN CAST(CONVERT(bigint, src0.[D_SAP_ZCA1D_Z002]) AS nvarchar(50))
-                ELSE src0.[D_SAP_ZCA1D_Z002]
-            END AS [D_SAP_ZCA1D_Z002],
+            src0.[D_SAP_ZCA1D_Z002],
             src0.[D_SAP_ZCA1D_Z003], src0.[D_SAP_ZCA1D_Z004], src0.[D_SAP_ZCA1D_Z005], src0.[D_SAP_ZCA1D_Z006],
             src0.[D_SAP_ZCA1D_Z007], src0.[D_SAP_ZCA1D_Z008], src0.[D_SAP_ZCA1D_Z009], src0.[D_SAP_ZCA1D_Z010],
             src0.[D_SAP_ZCA1D_Z011], src0.[D_SAP_ZCA1D_Z012], src0.[D_SAP_ZCA1D_Z013], src0.[D_SAP_ZCA1D_Z014],
@@ -242,12 +211,7 @@ BEGIN TRY
             src0.[isDelete], LEFT(src0.[Remark], 400) AS [Remark], src0.[Creator], src0.[CreateTime], src0.[Modifier], src0.[ModifyTime]
         FROM [Sap_Data].[dbo].[PP_SapMaterial] AS src0
     ) AS src
-        ON CASE
-                WHEN NULLIF(dest.[D_SAP_ZCA1D_Z002], N'') IS NOT NULL
-                 AND PATINDEX(N'%[^0-9]%', dest.[D_SAP_ZCA1D_Z002]) = 0
-                THEN CAST(CONVERT(bigint, dest.[D_SAP_ZCA1D_Z002]) AS nvarchar(50))
-                ELSE dest.[D_SAP_ZCA1D_Z002]
-            END = src.[D_SAP_ZCA1D_Z002]
+        ON dest.[D_SAP_ZCA1D_Z002] = src.[D_SAP_ZCA1D_Z002]
     WHEN MATCHED AND EXISTS
     (
         SELECT
@@ -343,7 +307,7 @@ BEGIN TRY
             N'', N'', N'', N'', N'', N'',
             0, 0, 0, 0, 0, 0,
             src.[isDelete], src.[Remark], src.[Creator], src.[CreateTime], src.[Modifier], src.[ModifyTime]
-        )
+        );
     PRINT N'06.05 PP_SapMaterial MERGE：' + CAST(@@ROWCOUNT AS nvarchar(20)) + N' 行';
 
     COMMIT;
@@ -355,26 +319,7 @@ BEGIN CATCH
 END CATCH;
 GO
 
--- 06.06 Sap_Data 设变子件按 16 列去重，保留最大 GUID
-;WITH dup AS
-(
-    SELECT ROW_NUMBER() OVER
-    (
-        PARTITION BY
-            [D_SAP_ZPABD_S001], [D_SAP_ZPABD_S002], [D_SAP_ZPABD_S003], [D_SAP_ZPABD_S004],
-            [D_SAP_ZPABD_S005], [D_SAP_ZPABD_S006], [D_SAP_ZPABD_S007], [D_SAP_ZPABD_S008],
-            [D_SAP_ZPABD_S009], [D_SAP_ZPABD_S010], [D_SAP_ZPABD_S011], [D_SAP_ZPABD_S012],
-            [D_SAP_ZPABD_S013], [D_SAP_ZPABD_S014], [D_SAP_ZPABD_S015], [D_SAP_ZPABD_S016]
-        ORDER BY [GUID] DESC
-    ) AS rn
-    FROM [Sap_Data].[dbo].[PP_SapEcnSub]
-)
-DELETE FROM dup
-WHERE rn > 1;
-PRINT N'06.06 PP_SapEcnSub 去重删除：' + CAST(@@ROWCOUNT AS nvarchar(20)) + N' 行';
-GO
-
--- 06.07 按物料号同步 LeanSerial 成品机种仕向
+-- 06.06 按物料号同步 LeanSerial 成品机种仕向
 BEGIN TRY
     BEGIN TRAN;
 
@@ -408,8 +353,8 @@ BEGIN TRY
             dest.[MB006] = src.[MB006]
     WHEN NOT MATCHED BY TARGET THEN
         INSERT ([MB001], [MB002], [MB003], [MB004], [MB005], [MB006])
-        VALUES (src.[MB001], src.[MB002], src.[MB003], src.[MB004], src.[MB005], src.[MB006])
-    PRINT N'06.07 DTASSET_INVMB MERGE：' + CAST(@@ROWCOUNT AS nvarchar(20)) + N' 行';
+        VALUES (src.[MB001], src.[MB002], src.[MB003], src.[MB004], src.[MB005], src.[MB006]);
+    PRINT N'06.06 DTASSET_INVMB MERGE：' + CAST(@@ROWCOUNT AS nvarchar(20)) + N' 行';
 
     COMMIT;
 END TRY
@@ -420,7 +365,7 @@ BEGIN CATCH
 END CATCH;
 GO
 
--- 06.08 LeanFine 订单按 8 列去重，保留最大 GUID
+-- 06.07 LeanFine 订单按 8 列去重，保留最大 GUID
 ;WITH dup AS
 (
     SELECT ROW_NUMBER() OVER
@@ -434,12 +379,12 @@ GO
 )
 DELETE FROM dup
 WHERE rn > 1;
-PRINT N'06.08 LeanFine PP_SapOrder 去重删除：' + CAST(@@ROWCOUNT AS nvarchar(20)) + N' 行';
+PRINT N'06.07 LeanFine PP_SapOrder 去重删除：' + CAST(@@ROWCOUNT AS nvarchar(20)) + N' 行';
 GO
 
--- 06.09 设变空的完成数量补 0
+-- 06.08 设变空的完成数量补 0
 UPDATE [Sap_Data].[dbo].[PP_SapEcn]
 SET [D_SAP_ZPABD_Z024] = 0
 WHERE ISNULL([D_SAP_ZPABD_Z024], N'') = N'';
-PRINT N'06.09 PP_SapEcn.Z024 空值补 0：' + CAST(@@ROWCOUNT AS nvarchar(20)) + N' 行';
+PRINT N'06.08 PP_SapEcn.Z024 空值补 0：' + CAST(@@ROWCOUNT AS nvarchar(20)) + N' 行';
 GO

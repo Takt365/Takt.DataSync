@@ -20,7 +20,7 @@ namespace Takt.Services.Interfaces.Auth;
 /// </summary>
 /// <remarks>
 /// 对应 TaktDataSyncScriptDtos。
-/// 单个 SQL 文件读取文件原文，SQL 语句读取表内原文。
+/// 单个 SQL 文件读写文件原文，SQL 语句读写表内原文。
 /// </remarks>
 public interface ITaktDataSyncScriptService
 {

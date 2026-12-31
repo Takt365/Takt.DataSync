@@ -102,7 +102,7 @@ public sealed class TaktScriptJob
             _ui.Post(() =>
             {
                 foreach (var result in results)
-                    _page.AppendRunLog(result);
+                    _page.AppendScriptLog(result);
                 _page.ShowScheduleMessage(message);
             });
         }

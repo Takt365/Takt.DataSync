@@ -2,44 +2,80 @@
 // 项目名称：节拍·Takt.DataSync
 // 命名空间：Takt.Services.Implementations.Auth
 // 文件名称：TaktDataSyncRunLogService.cs
-// 创建时间：2026-12-29
+// 创建时间：2026-12-31
 // 创建人：Takt365(Cursor AI)
-// 功能描述：脚本执行日志服务实现。
+// 功能描述：执行日志服务实现。
 //
 // 版权信息：Copyright (c) 2026 Takt All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
 // ========================================
 
-using Mapster;
-using SqlSugar;
 using System.Linq.Expressions;
+using Mapster;
+using Serilog;
+using SqlSugar;
 using Takt.Models.Common;
 using Takt.Models.Constants;
 using Takt.Models.Dtos.Auth;
 using Takt.Models.Entities.Auth;
 using Takt.Models.Helpers;
 using Takt.Models.Repositories;
+using Takt.Models.Security;
 using Takt.Services.Interfaces.Auth;
 using Takt.Services.Validators;
 
 namespace Takt.Services.Implementations.Auth;
 
 /// <summary>
-/// 脚本执行日志服务实现。
+/// 执行日志服务实现。
 /// </summary>
+/// <remarks>
+/// 对应 Takt_Wpf_DataSync_RunLog。
+/// </remarks>
 public sealed class TaktDataSyncRunLogService : ITaktDataSyncRunLogService
 {
+    /// <summary>
+    /// 单批写入条数。
+    /// </summary>
+    private const int BatchSize = 200;
+
     private readonly ITaktRepository<TaktDataSyncRunLog> _repository;
+    private readonly SemaphoreSlim _gate = new(1, 1);
 
     /// <summary>
-    /// 构造执行日志服务。
+    /// 创建执行日志服务。
     /// </summary>
     /// <param name="repository">
-    /// 通用实体仓储。
+    /// 执行日志仓储。
     /// </param>
     public TaktDataSyncRunLogService(ITaktRepository<TaktDataSyncRunLog> repository)
     {
         _repository = repository ?? throw new ArgumentNullException(nameof(repository));
+    }
+
+    /// <summary>
+    /// 把缓冲中的执行日志写入数据库。
+    /// </summary>
+    /// <returns>
+    /// 异步任务。
+    /// </returns>
+    public async Task FlushAsync()
+    {
+        await _gate.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            while (true)
+            {
+                var batch = TaktRunLogBuffer.Dequeue(BatchSize);
+                if (batch.Count == 0)
+                    return;
+                await _repository.CreateRangeAsync(batch).ConfigureAwait(false);
+            }
+        }
+        finally
+        {
+            _gate.Release();
+        }
     }
 
     /// <summary>
@@ -54,44 +90,117 @@ public sealed class TaktDataSyncRunLogService : ITaktDataSyncRunLogService
     public async Task<TaktPagedResult<TaktDataSyncRunLogDto>> GetDataSyncRunLogListAsync(TaktDataSyncRunLogQueryDto? query)
     {
         query ??= new TaktDataSyncRunLogQueryDto();
-        var predicate = QueryExpression(query);
-        var (data, total) = await _repository.GetPagedAsync(query.PageIndex, query.PageSize, predicate).ConfigureAwait(false);
-        var items = data.Adapt<List<TaktDataSyncRunLogDto>>();
-        foreach (var item in items)
-            item.OperStatusText = TaktResultDict.DisplayName(item.OperStatus == 1);
-
-        var pageIndex = query.PageIndex < 1 ? 1 : query.PageIndex;
-        var pageSize = query.PageSize;
+        await FlushAsync().ConfigureAwait(false);
+        var (data, total) = await _repository.GetPagedAsync(query.PageIndex, query.PageSize, BuildPredicate(query)).ConfigureAwait(false);
         return new TaktPagedResult<TaktDataSyncRunLogDto>
         {
-            Items = items,
-            PageIndex = pageSize <= 0 ? 1 : pageIndex,
-            PageSize = pageSize <= 0 ? data.Count : pageSize,
+            Items = data.Adapt<List<TaktDataSyncRunLogDto>>(),
+            PageIndex = query.PageSize <= 0 || query.PageIndex < 1 ? 1 : query.PageIndex,
+            PageSize = query.PageSize <= 0 ? data.Count : query.PageSize,
             TotalCount = total
         };
     }
 
     /// <summary>
-    /// 写入一条执行日志。
+    /// 按主键读取执行日志。
     /// </summary>
-    /// <param name="dto">
-    /// 新增传输对象。
+    /// <param name="id">
+    /// 主键。
     /// </param>
     /// <returns>
-    /// 写入后的行。
+    /// 记录；不存在时为 null。
+    /// </returns>
+    public async Task<TaktDataSyncRunLogDto?> GetDataSyncRunLogByIdAsync(long id)
+    {
+        var entity = await _repository.GetByIdAsync(id).ConfigureAwait(false);
+        return entity is null ? null : entity.Adapt<TaktDataSyncRunLogDto>();
+    }
+
+    /// <summary>
+    /// 新增执行日志。
+    /// </summary>
+    /// <param name="dto">
+    /// 新增内容。
+    /// </param>
+    /// <returns>
+    /// 新增后的记录。
     /// </returns>
     public async Task<TaktDataSyncRunLogDto> CreateDataSyncRunLogAsync(TaktDataSyncRunLogCreateDto dto)
     {
         TaktDtoValidator.EnsureValid(dto);
-        var entity = dto.Adapt<TaktDataSyncRunLog>();
-        entity = await _repository.CreateAsync(entity).ConfigureAwait(false);
-        var result = entity.Adapt<TaktDataSyncRunLogDto>();
-        result.OperStatusText = TaktResultDict.DisplayName(result.OperStatus == 1);
-        return result;
+        var entity = await _repository.CreateAsync(dto.Adapt<TaktDataSyncRunLog>()).ConfigureAwait(false);
+        return entity.Adapt<TaktDataSyncRunLogDto>();
     }
 
     /// <summary>
-    /// 导出 Excel。
+    /// 更新执行日志。
+    /// </summary>
+    /// <param name="dto">
+    /// 更新内容。
+    /// </param>
+    /// <returns>
+    /// 更新后的记录。
+    /// </returns>
+    public async Task<TaktDataSyncRunLogDto> UpdateDataSyncRunLogAsync(TaktDataSyncRunLogUpdateDto dto)
+    {
+        TaktDtoValidator.EnsureValid(dto);
+        var entity = await _repository.GetByIdAsync(dto.Id).ConfigureAwait(false)
+            ?? throw new InvalidOperationException("ui.text.recorddoesnotexist.message");
+        var keptExtField = entity.ExtField;
+        var keptRemark = entity.Remark;
+        dto.Adapt(entity);
+        entity.ExtField ??= keptExtField;
+        entity.Remark ??= keptRemark;
+        await _repository.UpdateAsync(entity).ConfigureAwait(false);
+        return entity.Adapt<TaktDataSyncRunLogDto>();
+    }
+
+    /// <summary>
+    /// 删除执行日志。
+    /// </summary>
+    /// <param name="id">
+    /// 主键。
+    /// </param>
+    /// <returns>
+    /// 异步任务。
+    /// </returns>
+    public async Task DeleteDataSyncRunLogAsync(long id)
+    {
+        await _repository.DeleteAsync(id).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// 生成导入模板。
+    /// </summary>
+    /// <param name="sheetName">
+    /// 工作表名。
+    /// </param>
+    /// <param name="fileName">
+    /// 文件名。
+    /// </param>
+    /// <returns>
+    /// 模板文件。
+    /// </returns>
+    public Task<(string fileName, byte[] content)> GetDataSyncRunLogTemplateAsync(string? sheetName = null, string? fileName = null)
+        => Task.Run(() => TaktExcelHelper.BuildTemplate(typeof(TaktDataSyncRunLogImportDto), sheetName, fileName));
+
+    /// <summary>
+    /// 导入执行日志。
+    /// </summary>
+    /// <param name="fileStream">
+    /// Excel 文件流。
+    /// </param>
+    /// <param name="sheetName">
+    /// 工作表名。
+    /// </param>
+    /// <returns>
+    /// 成功数、失败数与错误列表。
+    /// </returns>
+    public Task<(int success, int fail, List<string> errors)> ImportDataSyncRunLogAsync(Stream fileStream, string? sheetName = null)
+        => Task.Run(() => TaktExcelHelper.ImportFile<TaktDataSyncRunLogImportDto>(fileStream, sheetName, TaktDtoValidator.EnsureValid, row => _repository.CreateAsync(row.Adapt<TaktDataSyncRunLog>()).GetAwaiter().GetResult()));
+
+    /// <summary>
+    /// 导出执行日志。
     /// </summary>
     /// <param name="query">
     /// 查询条件。
@@ -103,64 +212,255 @@ public sealed class TaktDataSyncRunLogService : ITaktDataSyncRunLogService
     /// 文件名。
     /// </param>
     /// <returns>
-    /// 文件名与文件内容。
+    /// 导出文件。
     /// </returns>
     public async Task<(string fileName, byte[] fileContent)> ExportDataSyncRunLogAsync(TaktDataSyncRunLogQueryDto? query = null, string? sheetName = null, string? fileName = null)
     {
-        var predicate = QueryExpression(query);
-        var list = await _repository.GetListForExportAsync(predicate).ConfigureAwait(false);
-        var export = list.Adapt<List<TaktDataSyncRunLogExportDto>>();
-        foreach (var item in export)
-            item.OperStatusText = TaktResultDict.DisplayName(list.First(x => x.Id == item.Id).OperStatus == 1);
-        return TaktExcelHelper.BuildExport(export, sheetName, fileName);
+        await FlushAsync().ConfigureAwait(false);
+        var list = await _repository.GetListForExportAsync(BuildPredicate(query)).ConfigureAwait(false);
+        var rows = list.Adapt<List<TaktDataSyncRunLogDto>>().Adapt<List<TaktDataSyncRunLogExportDto>>();
+        foreach (var row in rows)
+        {
+            row.LogMessage = TaktUiRuntime.T(row.LogMessage);
+        }
+
+        return TaktExcelHelper.BuildExport(rows, sheetName, fileName);
     }
 
     /// <summary>
-    /// 组装查询表达式。
+    /// 组装查询条件。
     /// </summary>
     /// <param name="queryDto">
-    /// 查询条件。空值不过滤。
+    /// 查询条件。
     /// </param>
     /// <returns>
-    /// 实体查询表达式。
+    /// 查询表达式。
     /// </returns>
-    private static Expression<Func<TaktDataSyncRunLog, bool>> QueryExpression(TaktDataSyncRunLogQueryDto? queryDto)
+    private static Expression<Func<TaktDataSyncRunLog, bool>> BuildPredicate(TaktDataSyncRunLogQueryDto? queryDto)
     {
         queryDto ??= new TaktDataSyncRunLogQueryDto();
         var exp = Expressionable.Create<TaktDataSyncRunLog>();
+
         var keyword = TaktKeyword.Normalize(queryDto.Keyword);
         if (keyword.Length > 0)
         {
             exp = exp.And(x =>
-                (x.ScriptName != null && x.ScriptName.Contains(keyword)) ||
-                (x.SqlText != null && x.SqlText.Contains(keyword)) ||
-                (x.TriggerKind != null && x.TriggerKind.Contains(keyword)) ||
-                (x.Message != null && x.Message.Contains(keyword)));
+                (x.LogLevel != null && x.LogLevel.Contains(keyword)) ||
+                (x.LogSource != null && x.LogSource.Contains(keyword)) ||
+                (x.LogMessage != null && x.LogMessage.Contains(keyword)) ||
+                (x.ExceptionText != null && x.ExceptionText.Contains(keyword)) ||
+                (x.UserCode != null && x.UserCode.Contains(keyword)) ||
+                (x.SessionId != null && x.SessionId.Contains(keyword)) ||
+                (x.LogIp != null && x.LogIp.Contains(keyword)) ||
+                (x.MachineName != null && x.MachineName.Contains(keyword)) ||
+                (x.AppVersion != null && x.AppVersion.Contains(keyword)) ||
+                (x.ExtField != null && x.ExtField.Contains(keyword)) ||
+                (x.Remark != null && x.Remark.Contains(keyword)) ||
+                (x.CreatedBy != null && x.CreatedBy.Contains(keyword)) ||
+                (x.CreatedIpAddr != null && x.CreatedIpAddr.Contains(keyword)) ||
+                (x.UpdatedBy != null && x.UpdatedBy.Contains(keyword)) ||
+                (x.UpdatedIpAddr != null && x.UpdatedIpAddr.Contains(keyword)) ||
+                (x.DeletedBy != null && x.DeletedBy.Contains(keyword)) ||
+                (x.DeletedIpAddr != null && x.DeletedIpAddr.Contains(keyword)));
         }
 
-        if (!string.IsNullOrWhiteSpace(queryDto.ScriptName))
-            exp = exp.And(x => x.ScriptName != null && x.ScriptName.Contains(queryDto.ScriptName.Trim()));
-
-        if (!string.IsNullOrWhiteSpace(queryDto.TriggerKind))
-            exp = exp.And(x => x.TriggerKind == queryDto.TriggerKind.Trim());
-
-        if (queryDto.OperStatus is not null)
-            exp = exp.And(x => x.OperStatus == queryDto.OperStatus.Value);
-
-        if (queryDto.CreatedAtStart is not null)
-            exp = exp.And(x => x.CreatedAt >= queryDto.CreatedAtStart.Value);
-
-        if (queryDto.CreatedAtEnd is not null)
+        if (queryDto.LoggedAtStart is not null)
         {
-            var createdAtEnd = queryDto.CreatedAtEnd.Value;
-            if (createdAtEnd.TimeOfDay == TimeSpan.Zero)
+            var loggedAtValueStart = queryDto.LoggedAtStart.Value;
+            exp = exp.And(x => x.LoggedAt >= loggedAtValueStart);
+        }
+
+        if (queryDto.LoggedAtEnd is not null)
+        {
+            var loggedAtValueEnd = queryDto.LoggedAtEnd.Value;
+            if (loggedAtValueEnd.TimeOfDay == TimeSpan.Zero)
             {
-                var createdAtNext = createdAtEnd.Date.AddDays(1);
-                exp = exp.And(x => x.CreatedAt < createdAtNext);
+                var loggedAtValueNext = loggedAtValueEnd.Date.AddDays(1);
+                exp = exp.And(x => x.LoggedAt < loggedAtValueNext);
             }
             else
             {
-                exp = exp.And(x => x.CreatedAt <= createdAtEnd);
+                exp = exp.And(x => x.LoggedAt <= loggedAtValueEnd);
+            }
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto.LogLevel))
+        {
+            var logLevelValue = queryDto.LogLevel.Trim();
+            exp = exp.And(x => x.LogLevel != null && x.LogLevel.Contains(logLevelValue));
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto.LogSource))
+        {
+            var logSourceValue = queryDto.LogSource.Trim();
+            exp = exp.And(x => x.LogSource != null && x.LogSource.Contains(logSourceValue));
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto.LogMessage))
+        {
+            var logMessageValue = queryDto.LogMessage.Trim();
+            exp = exp.And(x => x.LogMessage != null && x.LogMessage.Contains(logMessageValue));
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto.ExceptionText))
+        {
+            var exceptionTextValue = queryDto.ExceptionText.Trim();
+            exp = exp.And(x => x.ExceptionText != null && x.ExceptionText.Contains(exceptionTextValue));
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto.UserCode))
+        {
+            var userCodeValue = queryDto.UserCode.Trim();
+            exp = exp.And(x => x.UserCode != null && x.UserCode.Contains(userCodeValue));
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto.SessionId))
+        {
+            var sessionIdValue = queryDto.SessionId.Trim();
+            exp = exp.And(x => x.SessionId != null && x.SessionId.Contains(sessionIdValue));
+        }
+
+        if (queryDto.ProcessId is not null)
+        {
+            var processIdValue = queryDto.ProcessId.Value;
+            exp = exp.And(x => x.ProcessId == processIdValue);
+        }
+
+        if (queryDto.ThreadId is not null)
+        {
+            var threadIdValue = queryDto.ThreadId.Value;
+            exp = exp.And(x => x.ThreadId == threadIdValue);
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto.LogIp))
+        {
+            var logIpValue = queryDto.LogIp.Trim();
+            exp = exp.And(x => x.LogIp != null && x.LogIp.Contains(logIpValue));
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto.MachineName))
+        {
+            var machineNameValue = queryDto.MachineName.Trim();
+            exp = exp.And(x => x.MachineName != null && x.MachineName.Contains(machineNameValue));
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto.AppVersion))
+        {
+            var appVersionValue = queryDto.AppVersion.Trim();
+            exp = exp.And(x => x.AppVersion != null && x.AppVersion.Contains(appVersionValue));
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto.ExtField))
+        {
+            var extFieldValue = queryDto.ExtField.Trim();
+            exp = exp.And(x => x.ExtField != null && x.ExtField.Contains(extFieldValue));
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto.Remark))
+        {
+            var remarkValue = queryDto.Remark.Trim();
+            exp = exp.And(x => x.Remark != null && x.Remark.Contains(remarkValue));
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto.CreatedBy))
+        {
+            var createdByValue = queryDto.CreatedBy.Trim();
+            exp = exp.And(x => x.CreatedBy != null && x.CreatedBy.Contains(createdByValue));
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto.CreatedIpAddr))
+        {
+            var createdIpAddrValue = queryDto.CreatedIpAddr.Trim();
+            exp = exp.And(x => x.CreatedIpAddr != null && x.CreatedIpAddr.Contains(createdIpAddrValue));
+        }
+
+        if (queryDto.CreatedAtStart is not null)
+        {
+            var createdAtValueStart = queryDto.CreatedAtStart.Value;
+            exp = exp.And(x => x.CreatedAt >= createdAtValueStart);
+        }
+
+        if (queryDto.CreatedAtEnd is not null)
+        {
+            var createdAtValueEnd = queryDto.CreatedAtEnd.Value;
+            if (createdAtValueEnd.TimeOfDay == TimeSpan.Zero)
+            {
+                var createdAtValueNext = createdAtValueEnd.Date.AddDays(1);
+                exp = exp.And(x => x.CreatedAt < createdAtValueNext);
+            }
+            else
+            {
+                exp = exp.And(x => x.CreatedAt <= createdAtValueEnd);
+            }
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto.UpdatedBy))
+        {
+            var updatedByValue = queryDto.UpdatedBy.Trim();
+            exp = exp.And(x => x.UpdatedBy != null && x.UpdatedBy.Contains(updatedByValue));
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto.UpdatedIpAddr))
+        {
+            var updatedIpAddrValue = queryDto.UpdatedIpAddr.Trim();
+            exp = exp.And(x => x.UpdatedIpAddr != null && x.UpdatedIpAddr.Contains(updatedIpAddrValue));
+        }
+
+        if (queryDto.UpdatedAtStart is not null)
+        {
+            var updatedAtValueStart = queryDto.UpdatedAtStart.Value;
+            exp = exp.And(x => x.UpdatedAt >= updatedAtValueStart);
+        }
+
+        if (queryDto.UpdatedAtEnd is not null)
+        {
+            var updatedAtValueEnd = queryDto.UpdatedAtEnd.Value;
+            if (updatedAtValueEnd.TimeOfDay == TimeSpan.Zero)
+            {
+                var updatedAtValueNext = updatedAtValueEnd.Date.AddDays(1);
+                exp = exp.And(x => x.UpdatedAt < updatedAtValueNext);
+            }
+            else
+            {
+                exp = exp.And(x => x.UpdatedAt <= updatedAtValueEnd);
+            }
+        }
+
+        if (queryDto.IsDeleted is not null)
+        {
+            var isDeletedValue = queryDto.IsDeleted.Value;
+            exp = exp.And(x => x.IsDeleted == isDeletedValue);
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto.DeletedBy))
+        {
+            var deletedByValue = queryDto.DeletedBy.Trim();
+            exp = exp.And(x => x.DeletedBy != null && x.DeletedBy.Contains(deletedByValue));
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto.DeletedIpAddr))
+        {
+            var deletedIpAddrValue = queryDto.DeletedIpAddr.Trim();
+            exp = exp.And(x => x.DeletedIpAddr != null && x.DeletedIpAddr.Contains(deletedIpAddrValue));
+        }
+
+        if (queryDto.DeletedAtStart is not null)
+        {
+            var deletedAtValueStart = queryDto.DeletedAtStart.Value;
+            exp = exp.And(x => x.DeletedAt >= deletedAtValueStart);
+        }
+
+        if (queryDto.DeletedAtEnd is not null)
+        {
+            var deletedAtValueEnd = queryDto.DeletedAtEnd.Value;
+            if (deletedAtValueEnd.TimeOfDay == TimeSpan.Zero)
+            {
+                var deletedAtValueNext = deletedAtValueEnd.Date.AddDays(1);
+                exp = exp.And(x => x.DeletedAt < deletedAtValueNext);
+            }
+            else
+            {
+                exp = exp.And(x => x.DeletedAt <= deletedAtValueEnd);
             }
         }
 

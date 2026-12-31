@@ -4,7 +4,7 @@
 // 文件名称：TaktSystemLogViewModel.cs
 // 创建时间：2026-12-22
 // 创建人：Takt365(Cursor AI)
-// 功能描述：系统日志页：多标签查询操作日志、执行日志与运行日志。
+// 功能描述：系统日志页：多标签查询登录日志、操作日志、脚本日志、脚本日志。
 //
 // 版权信息：Copyright (c) 2026 Takt All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -15,6 +15,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Takt.Models.Common;
 using Takt.Models.Constants;
+using Takt.Models.Enums;
 using Takt.Models;
 using Takt.Models.Dtos.Auth;
 using Takt.Models.Options;
@@ -38,14 +39,19 @@ public partial class TaktSystemLogViewModel : ObservableObject
     private readonly ITaktDataSyncOperLogService _operLogs;
 
     /// <summary>
-    /// 脚本执行日志服务。
+    /// 脚本日志服务。
     /// </summary>
-    private readonly ITaktDataSyncRunLogService _runLogs;
+    private readonly ITaktDataSyncScriptLogService _scriptLogs;
 
     /// <summary>
-    /// 运行日志服务。
+    /// 登录日志服务。
     /// </summary>
-    private readonly ITaktRuntimeLogService _runtimeLogs;
+    private readonly ITaktDataSyncLoginLogService _loginLogs;
+
+    /// <summary>
+    /// 执行日志服务。
+    /// </summary>
+    private readonly ITaktDataSyncRunLogService _runLogs;
 
     /// <summary>
     /// 状态栏服务。
@@ -61,6 +67,11 @@ public partial class TaktSystemLogViewModel : ObservableObject
     /// 权限服务。
     /// </summary>
     private readonly ITaktRbacService _rbac;
+
+    /// <summary>
+    /// 日志维护服务。
+    /// </summary>
+    private readonly ITaktLogMaintenanceService _logMaintenance;
 
     /// <summary>
     /// 启动时解析出的运行时连接。
@@ -84,14 +95,27 @@ public partial class TaktSystemLogViewModel : ObservableObject
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(SearchOperCommand))]
     [NotifyCanExecuteChangedFor(nameof(ResetOperCommand))]
-    [NotifyCanExecuteChangedFor(nameof(SearchRuntimeCommand))]
-    [NotifyCanExecuteChangedFor(nameof(ResetRuntimeCommand))]
-    [NotifyCanExecuteChangedFor(nameof(SearchRunLogCommand))]
-    [NotifyCanExecuteChangedFor(nameof(ResetRunLogCommand))]
+    [NotifyCanExecuteChangedFor(nameof(SearchRunCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ResetRunCommand))]
+    [NotifyCanExecuteChangedFor(nameof(SearchScriptCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ResetScriptCommand))]
+    [NotifyCanExecuteChangedFor(nameof(SearchLoginCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ResetLoginCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ReloadLoginCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ExportLoginCommand))]
     [NotifyCanExecuteChangedFor(nameof(ExportOperCommand))]
-    [NotifyCanExecuteChangedFor(nameof(ExportRunLogCommand))]
-    [NotifyCanExecuteChangedFor(nameof(ExportRuntimeCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ExportScriptCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ExportRunCommand))]
+    [NotifyCanExecuteChangedFor(nameof(DeleteLoginCommand))]
+    [NotifyCanExecuteChangedFor(nameof(DeleteRunCommand))]
+    [NotifyCanExecuteChangedFor(nameof(DeleteOperCommand))]
+    [NotifyCanExecuteChangedFor(nameof(DeleteScriptCommand))]
     public partial bool IsBusy { get; set; }
+
+    /// <summary>
+    /// 登录日志列表。
+    /// </summary>
+    public TaktPagedSource<TaktDataSyncLoginLogDto> LoginLogs { get; } = new();
 
     /// <summary>
     /// 操作日志分页。
@@ -99,14 +123,14 @@ public partial class TaktSystemLogViewModel : ObservableObject
     public TaktPagedSource<TaktDataSyncOperLogDto> OperLogs { get; } = new();
 
     /// <summary>
-    /// 脚本执行日志分页。
+    /// 脚本日志分页。
     /// </summary>
-    public TaktPagedSource<TaktDataSyncRunLogDto> RunLogs { get; } = new();
+    public TaktPagedSource<TaktDataSyncScriptLogDto> ScriptLogs { get; } = new();
 
     /// <summary>
-    /// 运行日志分页。
+    /// 执行日志分页。
     /// </summary>
-    public TaktPagedSource<TaktRuntimeLogDto> RuntimeLogs { get; } = new();
+    public TaktPagedSource<TaktDataSyncRunLogDto> RunLogs { get; } = new();
 
     /// <summary>
     /// 构造函数。
@@ -114,17 +138,23 @@ public partial class TaktSystemLogViewModel : ObservableObject
     /// <param name="operLogs">
     /// 操作日志服务。
     /// </param>
-    /// <param name="runLogs">
-    /// 脚本执行日志服务。
+    /// <param name="scriptLogs">
+    /// 脚本日志服务。
     /// </param>
-    /// <param name="runtimeLogs">
-    /// 运行日志服务。
+    /// <param name="loginLogs">
+    /// 登录日志服务。
+    /// </param>
+    /// <param name="runLogs">
+    /// 执行日志服务。
     /// </param>
     /// <param name="appStatus">
     /// 状态栏服务。
     /// </param>
     /// <param name="dialogs">
     /// 对话框服务。
+    /// </param>
+    /// <param name="logMaintenance">
+    /// 日志维护服务。
     /// </param>
     /// <param name="rbac">
     /// 权限服务。
@@ -134,19 +164,23 @@ public partial class TaktSystemLogViewModel : ObservableObject
     /// </param>
     public TaktSystemLogViewModel(
         ITaktDataSyncOperLogService operLogs,
+        ITaktDataSyncScriptLogService scriptLogs,
+        ITaktDataSyncLoginLogService loginLogs,
         ITaktDataSyncRunLogService runLogs,
-        ITaktRuntimeLogService runtimeLogs,
         ITaktAppStatusService appStatus,
         ITaktDialogService dialogs,
+        ITaktLogMaintenanceService logMaintenance,
         ITaktRbacService rbac,
         TaktRuntimeSettings runtime)
     {
         _operLogs = operLogs;
+        _scriptLogs = scriptLogs;
+        _loginLogs = loginLogs;
         _runLogs = runLogs;
-        _runtimeLogs = runtimeLogs;
         _appStatus = appStatus;
         _dialogs = dialogs;
         _rbac = rbac;
+        _logMaintenance = logMaintenance;
         _runtime = runtime;
         TaktLocalizer.Changed += OnLogCultureChanged;
     }
@@ -175,7 +209,7 @@ public partial class TaktSystemLogViewModel : ObservableObject
     {
         if (demandQuery && !HasAnyLogQuery())
         {
-            await _dialogs.ShowErrorAsync("ui.text.insufficientPerms.message", "ui.text.insufficientPerms.message");
+            await _dialogs.ShowErrorAsync("ui.text.insufficientperms.message", "ui.text.insufficientperms.message");
             return;
         }
 
@@ -197,13 +231,19 @@ public partial class TaktSystemLogViewModel : ObservableObject
             if (!string.Equals(Keyword, normalized, StringComparison.Ordinal))
                 Keyword = normalized;
             SetStatus("ui.text.queryingsystemlog.status", "ui.text.queryinglogs.status");
+            LoginLogs.SetItems(await LoadLoginLogsAsync());
             OperLogs.SetItems(await LoadOperLogsAsync());
 
+            ScriptLogs.SetItems(await LoadScriptLogsAsync());
             RunLogs.SetItems(await LoadRunLogsAsync());
-            RuntimeLogs.SetItems(await LoadRuntimeLogsAsync());
             SetStatus(
                 "ui.text.systemlogquerycompleted.success",
-                "ui.text.logsquerycompletedoperationlogs.status" + OperLogs.Count + "ui.text.rows.label" + "ui.text.executionlog.title" + RunLogs.Count + "ui.text.rows.label" + "ui.text.runtimelogs.label" + RuntimeLogs.Count + "ui.text.ok.fragment");
+                TaktLocalizer.Fill(
+                    "ui.text.logqueryallcompleted.status",
+                    ("login", LoginLogs.Count.ToString()),
+                    ("oper", OperLogs.Count.ToString()),
+                    ("script", ScriptLogs.Count.ToString()),
+                    ("run", ScriptLogs.Count.ToString())));
         }
         catch (Exception ex)
         {
@@ -231,7 +271,7 @@ public partial class TaktSystemLogViewModel : ObservableObject
     {
         if (!_rbac.TryDemand(TaktPermCodes.ActionLogOperReset, out var deny))
         {
-            await _dialogs.ShowErrorAsync("ui.text.insufficientPerms.message", deny);
+            await _dialogs.ShowErrorAsync("ui.text.insufficientperms.message", deny);
             return;
         }
 
@@ -247,7 +287,7 @@ public partial class TaktSystemLogViewModel : ObservableObject
     {
         if (!_rbac.TryDemand(TaktPermCodes.ActionLogOperReload, out var deny))
         {
-            await _dialogs.ShowErrorAsync("ui.text.insufficientPerms.message", deny);
+            await _dialogs.ShowErrorAsync("ui.text.insufficientperms.message", deny);
             return;
         }
 
@@ -255,92 +295,92 @@ public partial class TaktSystemLogViewModel : ObservableObject
     }
 
     /// <summary>
-    /// 查询运行日志。
+    /// 查询执行日志。
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanQueryRun))]
-    private async Task SearchRuntimeAsync()
-        => await QueryRuntimeAsync();
+    private async Task SearchRunAsync()
+        => await QueryRunAsync();
 
     /// <summary>
-    /// 重置运行日志关键字并重新查询。
+    /// 重置执行日志关键字并重新查询。
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanResetRun))]
-    private async Task ResetRuntimeAsync()
+    private async Task ResetRunAsync()
     {
         if (!_rbac.TryDemand(TaktPermCodes.ActionLogRunReset, out var deny))
         {
-            await _dialogs.ShowErrorAsync("ui.text.insufficientPerms.message", deny);
+            await _dialogs.ShowErrorAsync("ui.text.insufficientperms.message", deny);
             return;
         }
 
         Keyword = string.Empty;
-        await QueryRuntimeAsync(demandQuery: false);
+        await QueryRunAsync(demandQuery: false);
     }
 
     /// <summary>
-    /// 刷新运行日志。
+    /// 刷新执行日志。
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanReloadRun))]
-    private async Task ReloadRuntimeAsync()
+    private async Task ReloadRunAsync()
     {
         if (!_rbac.TryDemand(TaktPermCodes.ActionLogRunReload, out var deny))
         {
-            await _dialogs.ShowErrorAsync("ui.text.insufficientPerms.message", deny);
+            await _dialogs.ShowErrorAsync("ui.text.insufficientperms.message", deny);
             return;
         }
 
-        await QueryRuntimeAsync(demandQuery: false);
+        await QueryRunAsync(demandQuery: false);
     }
 
     /// <summary>
-    /// 查询脚本执行日志。
+    /// 查询脚本日志。
     /// </summary>
-    [RelayCommand(CanExecute = nameof(CanQueryProcess))]
-    private async Task SearchRunLogAsync()
-        => await QueryExtraAsync();
+    [RelayCommand(CanExecute = nameof(CanQueryScript))]
+    private async Task SearchScriptAsync()
+        => await QueryScriptAsync();
 
     /// <summary>
-    /// 重置脚本执行日志关键字并重新查询。
+    /// 重置脚本日志关键字并重新查询。
     /// </summary>
-    [RelayCommand(CanExecute = nameof(CanResetProcess))]
-    private async Task ResetRunLogAsync()
+    [RelayCommand(CanExecute = nameof(CanResetScript))]
+    private async Task ResetScriptAsync()
     {
-        if (!_rbac.TryDemand(TaktPermCodes.ActionLogProcessReset, out var deny))
+        if (!_rbac.TryDemand(TaktPermCodes.ActionLogScriptReset, out var deny))
         {
-            await _dialogs.ShowErrorAsync("ui.text.insufficientPerms.message", deny);
+            await _dialogs.ShowErrorAsync("ui.text.insufficientperms.message", deny);
             return;
         }
 
         Keyword = string.Empty;
-        await QueryExtraAsync(demandQuery: false);
+        await QueryScriptAsync(demandQuery: false);
     }
 
     /// <summary>
-    /// 刷新脚本执行日志。
+    /// 刷新脚本日志。
     /// </summary>
-    [RelayCommand(CanExecute = nameof(CanReloadProcess))]
-    private async Task ReloadRunLogAsync()
+    [RelayCommand(CanExecute = nameof(CanReloadScript))]
+    private async Task ReloadScriptAsync()
     {
-        if (!_rbac.TryDemand(TaktPermCodes.ActionLogProcessReload, out var deny))
+        if (!_rbac.TryDemand(TaktPermCodes.ActionLogScriptReload, out var deny))
         {
-            await _dialogs.ShowErrorAsync("ui.text.insufficientPerms.message", deny);
+            await _dialogs.ShowErrorAsync("ui.text.insufficientperms.message", deny);
             return;
         }
 
-        await QueryExtraAsync(demandQuery: false);
+        await QueryScriptAsync(demandQuery: false);
     }
 
     /// <summary>
-    /// 按当前关键字加载脚本执行日志。
+    /// 按当前关键字加载脚本日志。
     /// </summary>
     /// <returns>
     /// 查询任务。
     /// </returns>
-    private async Task QueryExtraAsync(bool demandQuery = true)
+    private async Task QueryScriptAsync(bool demandQuery = true)
     {
-        if (demandQuery && !_rbac.TryDemand(TaktPermCodes.ActionLogProcessQuery, out var deny))
+        if (demandQuery && !_rbac.TryDemand(TaktPermCodes.ActionLogScriptQuery, out var deny))
         {
-            await _dialogs.ShowErrorAsync("ui.text.insufficientPerms.message", deny);
+            await _dialogs.ShowErrorAsync("ui.text.insufficientperms.message", deny);
             return;
         }
 
@@ -361,10 +401,10 @@ public partial class TaktSystemLogViewModel : ObservableObject
             var normalized = TaktKeyword.Canonical(Keyword);
             if (!string.Equals(Keyword, normalized, StringComparison.Ordinal))
                 Keyword = normalized;
-            SetStatus("ui.text.queryingsystemlog.status", "ui.text.queryingfilelogs.status");
-            var rows = await LoadRunLogsAsync();
-            RunLogs.SetItems(rows);
-            SetStatus("ui.text.systemlogquerycompleted.success", "ui.text.logsquerycompletedfilelogs.status" + rows.Count + "ui.text.ok.fragment");
+            SetStatus("ui.text.queryingsystemlog.status", "ui.text.scriptlogquerying.status");
+            var rows = await LoadScriptLogsAsync();
+            ScriptLogs.SetItems(rows);
+            SetStatus("ui.text.systemlogquerycompleted.success", TaktLocalizer.Fill("ui.text.logquerycompleted.status", ("name", "ui.text.scriptlog.title"), ("count", rows.Count.ToString())));
         }
         catch (Exception ex)
         {
@@ -386,18 +426,18 @@ public partial class TaktSystemLogViewModel : ObservableObject
     private bool CanQueryOper() => _rbac.Has(TaktPermCodes.ActionLogOperQuery);
 
     /// <summary>
-    /// 是否允许查询处理日志。
+    /// 是否允许查询脚本日志。
     /// </summary>
     /// <returns>
-    /// 具备处理日志查询权限时为 true。
+    /// 具备脚本日志查询权限时为 true。
     /// </returns>
-    private bool CanQueryProcess() => _rbac.Has(TaktPermCodes.ActionLogProcessQuery);
+    private bool CanQueryScript() => _rbac.Has(TaktPermCodes.ActionLogScriptQuery);
 
     /// <summary>
-    /// 是否允许查询运行日志。
+    /// 是否允许查询执行日志。
     /// </summary>
     /// <returns>
-    /// 具备运行日志查询权限时为 true。
+    /// 具备执行日志查询权限时为 true。
     /// </returns>
     private bool CanQueryRun() => _rbac.Has(TaktPermCodes.ActionLogRunQuery);
 
@@ -410,18 +450,18 @@ public partial class TaktSystemLogViewModel : ObservableObject
     private bool CanResetOper() => _rbac.Has(TaktPermCodes.ActionLogOperReset);
 
     /// <summary>
-    /// 是否允许重置处理日志。
+    /// 是否允许重置脚本日志。
     /// </summary>
     /// <returns>
-    /// 具备处理日志重置权限时为 true。
+    /// 具备脚本日志重置权限时为 true。
     /// </returns>
-    private bool CanResetProcess() => _rbac.Has(TaktPermCodes.ActionLogProcessReset);
+    private bool CanResetScript() => _rbac.Has(TaktPermCodes.ActionLogScriptReset);
 
     /// <summary>
-    /// 是否允许重置运行日志。
+    /// 是否允许重置执行日志。
     /// </summary>
     /// <returns>
-    /// 具备运行日志重置权限时为 true。
+    /// 具备执行日志重置权限时为 true。
     /// </returns>
     private bool CanResetRun() => _rbac.Has(TaktPermCodes.ActionLogRunReset);
 
@@ -434,18 +474,18 @@ public partial class TaktSystemLogViewModel : ObservableObject
     private bool CanReloadOper() => _rbac.Has(TaktPermCodes.ActionLogOperReload);
 
     /// <summary>
-    /// 是否允许刷新处理日志。
+    /// 是否允许刷新脚本日志。
     /// </summary>
     /// <returns>
-    /// 具备处理日志刷新权限时为 true。
+    /// 具备脚本日志刷新权限时为 true。
     /// </returns>
-    private bool CanReloadProcess() => _rbac.Has(TaktPermCodes.ActionLogProcessReload);
+    private bool CanReloadScript() => _rbac.Has(TaktPermCodes.ActionLogScriptReload);
 
     /// <summary>
-    /// 是否允许刷新运行日志。
+    /// 是否允许刷新执行日志。
     /// </summary>
     /// <returns>
-    /// 具备运行日志刷新权限时为 true。
+    /// 具备执行日志刷新权限时为 true。
     /// </returns>
     private bool CanReloadRun() => _rbac.Has(TaktPermCodes.ActionLogRunReload);
 
@@ -458,18 +498,18 @@ public partial class TaktSystemLogViewModel : ObservableObject
     private bool CanExportOper() => !IsBusy && _rbac.Has(TaktPermCodes.ActionLogOperExport);
 
     /// <summary>
-    /// 是否允许导出处理日志。
+    /// 是否允许导出脚本日志。
     /// </summary>
     /// <returns>
-    /// 空闲且具备处理日志导出权限时为 true。
+    /// 空闲且具备脚本日志导出权限时为 true。
     /// </returns>
-    private bool CanExportProcess() => !IsBusy && _rbac.Has(TaktPermCodes.ActionLogProcessExport);
+    private bool CanExportScript() => !IsBusy && _rbac.Has(TaktPermCodes.ActionLogScriptExport);
 
     /// <summary>
-    /// 是否允许导出运行日志。
+    /// 是否允许导出执行日志。
     /// </summary>
     /// <returns>
-    /// 空闲且具备运行日志导出权限时为 true。
+    /// 空闲且具备执行日志导出权限时为 true。
     /// </returns>
     private bool CanExportRun() => !IsBusy && _rbac.Has(TaktPermCodes.ActionLogRunExport);
 
@@ -480,7 +520,7 @@ public partial class TaktSystemLogViewModel : ObservableObject
     /// 任一日志页签可查询时为 true。
     /// </returns>
     private bool HasAnyLogQuery()
-        => CanQueryOper() || CanQueryProcess() || CanQueryRun();
+        => CanQueryLogin() || CanQueryOper() || CanQueryScript() || CanQueryRun();
 
     /// <summary>
     /// 导出操作日志。
@@ -488,35 +528,35 @@ public partial class TaktSystemLogViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanExportOper))]
     private async Task ExportOperAsync()
         => await ExportLogAsync(
-            "ui.text.operationlog.title",
+            "ui.text.operlog.title",
             OperLogs,
             async () => (await _operLogs.GetDataSyncOperLogListAsync(new TaktDataSyncOperLogQueryDto { Keyword = Keyword, PageIndex = 1, PageSize = 1 })).TotalCount,
-            () => _operLogs.ExportDataSyncOperLogAsync(new TaktDataSyncOperLogQueryDto { Keyword = Keyword }, "ui.text.operationlog.title"),
+            () => _operLogs.ExportDataSyncOperLogAsync(new TaktDataSyncOperLogQueryDto { Keyword = Keyword }, "ui.text.operlog.title"),
             MapOperExport);
 
     /// <summary>
-    /// 导出脚本执行日志。
+    /// 导出脚本日志。
     /// </summary>
-    [RelayCommand(CanExecute = nameof(CanExportProcess))]
-    private async Task ExportRunLogAsync()
+    [RelayCommand(CanExecute = nameof(CanExportScript))]
+    private async Task ExportScriptAsync()
         => await ExportLogAsync(
-            "ui.text.executionlog.title",
-            RunLogs,
-            async () => (await _runLogs.GetDataSyncRunLogListAsync(new TaktDataSyncRunLogQueryDto { Keyword = Keyword, PageIndex = 1, PageSize = 1 })).TotalCount,
-            () => _runLogs.ExportDataSyncRunLogAsync(new TaktDataSyncRunLogQueryDto { Keyword = Keyword }, "ui.text.executionlog.title"),
-            MapRunLogExport);
+            "ui.text.scriptlog.title",
+            ScriptLogs,
+            async () => (await _scriptLogs.GetDataSyncScriptLogListAsync(new TaktDataSyncScriptLogQueryDto { Keyword = Keyword, PageIndex = 1, PageSize = 1 })).TotalCount,
+            () => _scriptLogs.ExportDataSyncScriptLogAsync(new TaktDataSyncScriptLogQueryDto { Keyword = Keyword }, "ui.text.scriptlog.title"),
+            MapScriptExport);
 
     /// <summary>
-    /// 导出运行日志。
+    /// 导出执行日志。
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanExportRun))]
-    private async Task ExportRuntimeAsync()
+    private async Task ExportRunAsync()
         => await ExportLogAsync(
-            "ui.text.runtimelog.title",
-            RuntimeLogs,
-            async () => (await _runtimeLogs.GetRuntimeLogListAsync(new TaktRuntimeLogQueryDto { Keyword = Keyword, PageIndex = 1, PageSize = 1 })).TotalCount,
-            () => _runtimeLogs.ExportRuntimeLogAsync(new TaktRuntimeLogQueryDto { Keyword = Keyword }, "ui.text.runtimelog.title"),
-            MapRuntimeExport);
+            "ui.text.runlog.title",
+            RunLogs,
+            async () => (await _runLogs.GetDataSyncRunLogListAsync(new TaktDataSyncRunLogQueryDto { Keyword = Keyword, PageIndex = 1, PageSize = 1 })).TotalCount,
+            () => _runLogs.ExportDataSyncRunLogAsync(new TaktDataSyncRunLogQueryDto { Keyword = Keyword }, "ui.text.runlog.title"),
+            MapRunExport);
 
     /// <summary>
     /// 按当前关键字加载操作日志。
@@ -528,7 +568,7 @@ public partial class TaktSystemLogViewModel : ObservableObject
     {
         if (demandQuery && !_rbac.TryDemand(TaktPermCodes.ActionLogOperQuery, out var deny))
         {
-            await _dialogs.ShowErrorAsync("ui.text.insufficientPerms.message", deny);
+            await _dialogs.ShowErrorAsync("ui.text.insufficientperms.message", deny);
             return;
         }
 
@@ -549,10 +589,10 @@ public partial class TaktSystemLogViewModel : ObservableObject
             var normalized = TaktKeyword.Canonical(Keyword);
             if (!string.Equals(Keyword, normalized, StringComparison.Ordinal))
                 Keyword = normalized;
-            SetStatus("ui.text.queryingsystemlog.status", "ui.text.queryingoperationlogs.status");
+            SetStatus("ui.text.queryingsystemlog.status", "ui.text.operlogquerying.status");
             var rows = await LoadOperLogsAsync();
             OperLogs.SetItems(rows);
-            SetStatus("ui.text.systemlogquerycompleted.success", "ui.text.logsquerycompletedoperationlogs.status" + rows.Count + "ui.text.ok.fragment");
+            SetStatus("ui.text.systemlogquerycompleted.success", TaktLocalizer.Fill("ui.text.logquerycompleted.status", ("name", "ui.text.operlog.title"), ("count", rows.Count.ToString())));
         }
         catch (Exception ex)
         {
@@ -566,16 +606,16 @@ public partial class TaktSystemLogViewModel : ObservableObject
     }
 
     /// <summary>
-    /// 按当前关键字加载运行日志。
+    /// 按当前关键字加载执行日志。
     /// </summary>
     /// <returns>
     /// 查询任务。
     /// </returns>
-    private async Task QueryRuntimeAsync(bool demandQuery = true)
+    private async Task QueryRunAsync(bool demandQuery = true)
     {
         if (demandQuery && !_rbac.TryDemand(TaktPermCodes.ActionLogRunQuery, out var deny))
         {
-            await _dialogs.ShowErrorAsync("ui.text.insufficientPerms.message", deny);
+            await _dialogs.ShowErrorAsync("ui.text.insufficientperms.message", deny);
             return;
         }
 
@@ -585,10 +625,10 @@ public partial class TaktSystemLogViewModel : ObservableObject
             var normalized = TaktKeyword.Canonical(Keyword);
             if (!string.Equals(Keyword, normalized, StringComparison.Ordinal))
                 Keyword = normalized;
-            SetStatus("ui.text.queryingsystemlog.status", "ui.text.queryingruntimelogs.status");
-            var rows = await LoadRuntimeLogsAsync();
-            RuntimeLogs.SetItems(rows);
-            SetStatus("ui.text.systemlogquerycompleted.success", "ui.text.logsquerycompletedruntimelogs.status" + rows.Count + "ui.text.ok.fragment");
+            SetStatus("ui.text.queryingsystemlog.status", "ui.text.runlogquerying.status");
+            var rows = await LoadRunLogsAsync();
+            RunLogs.SetItems(rows);
+            SetStatus("ui.text.systemlogquerycompleted.success", TaktLocalizer.Fill("ui.text.logquerycompleted.status", ("name", "ui.text.runlog.title"), ("count", rows.Count.ToString())));
         }
         catch (Exception ex)
         {
@@ -609,68 +649,33 @@ public partial class TaktSystemLogViewModel : ObservableObject
     /// </returns>
     private async Task<IReadOnlyList<TaktDataSyncOperLogDto>> LoadOperLogsAsync()
     {
-        var items = (await _operLogs.GetDataSyncOperLogListAsync(new TaktDataSyncOperLogQueryDto { Keyword = Keyword, PageIndex = 1, PageSize = 200 })).Items;
-        foreach (var row in items)
-            TranslateOperLog(row);
-        return items;
+        return (await _operLogs.GetDataSyncOperLogListAsync(new TaktDataSyncOperLogQueryDto { Keyword = Keyword, PageIndex = 1, PageSize = 200 })).Items;
     }
 
     /// <summary>
-    /// 读取脚本执行日志。
+    /// 读取脚本日志。
     /// </summary>
     /// <returns>
-    /// 最近的脚本执行日志。
+    /// 最近的脚本日志。
+    /// </returns>
+    private async Task<IReadOnlyList<TaktDataSyncScriptLogDto>> LoadScriptLogsAsync()
+    {
+        return (await _scriptLogs.GetDataSyncScriptLogListAsync(new TaktDataSyncScriptLogQueryDto { Keyword = Keyword, PageIndex = 1, PageSize = 200 })).Items;
+    }
+
+    /// <summary>
+    /// 读取执行日志。
+    /// </summary>
+    /// <returns>
+    /// 最近的执行日志。
     /// </returns>
     private async Task<IReadOnlyList<TaktDataSyncRunLogDto>> LoadRunLogsAsync()
     {
-        var items = (await _runLogs.GetDataSyncRunLogListAsync(new TaktDataSyncRunLogQueryDto { Keyword = Keyword, PageIndex = 1, PageSize = 200 })).Items;
-        foreach (var row in items)
-            TranslateRunLog(row);
-        return items;
+        return (await _runLogs.GetDataSyncRunLogListAsync(new TaktDataSyncRunLogQueryDto { Keyword = Keyword, PageIndex = 1, PageSize = 200 })).Items;
     }
 
     /// <summary>
-    /// 读取运行日志。
-    /// </summary>
-    /// <returns>
-    /// 最近的运行日志。
-    /// </returns>
-    private async Task<IReadOnlyList<TaktRuntimeLogDto>> LoadRuntimeLogsAsync()
-    {
-        var items = (await _runtimeLogs.GetRuntimeLogListAsync(new TaktRuntimeLogQueryDto { Keyword = Keyword, PageIndex = 1, PageSize = 200 })).Items;
-        foreach (var row in items)
-            row.Message = TaktLocalizer.T(row.Message);
-        return items;
-    }
-
-    /// <summary>
-    /// 把操作日志中的翻译键展开为当前语言。
-    /// </summary>
-    /// <param name="row">
-    /// 操作日志行。
-    /// </param>
-    private static void TranslateOperLog(TaktDataSyncOperLogDto row)
-    {
-        row.OperStatusText = TaktLocalizer.T(row.OperStatusText);
-        row.ErrorMsg = TaktLocalizer.T(row.ErrorMsg);
-        row.RequestParam = TaktLocalizer.T(row.RequestParam);
-        row.JsonResult = TaktLocalizer.T(row.JsonResult);
-    }
-
-    /// <summary>
-    /// 把脚本执行日志中的翻译键展开为当前语言。
-    /// </summary>
-    /// <param name="row">
-    /// 脚本执行日志行。
-    /// </param>
-    private static void TranslateRunLog(TaktDataSyncRunLogDto row)
-    {
-        row.OperStatusText = TaktLocalizer.T(row.OperStatusText);
-        row.Message = TaktLocalizer.T(row.Message);
-    }
-
-    /// <summary>
-    /// 语言切换后重新查询日志，使列表显示当前语言。
+    /// 语言切换后重新查询日志。表格单元格保持库中原文。
     /// </summary>
     /// <param name="sender">
     /// 事件源。
@@ -698,6 +703,183 @@ public partial class TaktSystemLogViewModel : ObservableObject
     {
         _appStatus.Set(status, TaktStringHelper.IsNullOrWhiteSpace(detail) ? status : detail);
     }
+
+    /// <summary>
+    /// 查询登录日志。
+    /// </summary>
+    /// <returns>
+    /// 异步任务。
+    /// </returns>
+    [RelayCommand(CanExecute = nameof(CanQueryLogin))]
+    private async Task SearchLoginAsync()
+        => await QueryLoginAsync();
+
+    /// <summary>
+    /// 重置条件并查询登录日志。
+    /// </summary>
+    /// <returns>
+    /// 异步任务。
+    /// </returns>
+    [RelayCommand(CanExecute = nameof(CanResetLogin))]
+    private async Task ResetLoginAsync()
+    {
+        if (!_rbac.TryDemand(TaktPermCodes.ActionLogLoginReset, out var deny))
+        {
+            await _dialogs.ShowErrorAsync("ui.text.insufficientperms.message", deny);
+            return;
+        }
+
+        Keyword = string.Empty;
+        await QueryLoginAsync(demandQuery: false);
+    }
+
+    /// <summary>
+    /// 刷新登录日志。
+    /// </summary>
+    /// <returns>
+    /// 异步任务。
+    /// </returns>
+    [RelayCommand(CanExecute = nameof(CanReloadLogin))]
+    private async Task ReloadLoginAsync()
+    {
+        if (!_rbac.TryDemand(TaktPermCodes.ActionLogLoginReload, out var deny))
+        {
+            await _dialogs.ShowErrorAsync("ui.text.insufficientperms.message", deny);
+            return;
+        }
+
+        await QueryLoginAsync(demandQuery: false);
+    }
+
+    /// <summary>
+    /// 导出登录日志。
+    /// </summary>
+    /// <returns>
+    /// 异步任务。
+    /// </returns>
+    [RelayCommand(CanExecute = nameof(CanExportLogin))]
+    private async Task ExportLoginAsync()
+        => await ExportLogAsync(
+            "ui.text.loginlog.title",
+            LoginLogs,
+            async () => (await _loginLogs.GetDataSyncLoginLogListAsync(new TaktDataSyncLoginLogQueryDto { Keyword = Keyword, PageIndex = 1, PageSize = 1 })).TotalCount,
+            () => _loginLogs.ExportDataSyncLoginLogAsync(new TaktDataSyncLoginLogQueryDto { Keyword = Keyword }, "ui.text.loginlog.title"),
+            MapLoginExport);
+
+    /// <summary>
+    /// 是否允许查询登录日志。
+    /// </summary>
+    /// <returns>
+    /// 允许为 true。
+    /// </returns>
+    private bool CanQueryLogin() => _rbac.Has(TaktPermCodes.ActionLogLoginQuery);
+
+    /// <summary>
+    /// 是否允许重置登录日志。
+    /// </summary>
+    /// <returns>
+    /// 允许为 true。
+    /// </returns>
+    private bool CanResetLogin() => _rbac.Has(TaktPermCodes.ActionLogLoginReset);
+
+    /// <summary>
+    /// 是否允许刷新登录日志。
+    /// </summary>
+    /// <returns>
+    /// 允许为 true。
+    /// </returns>
+    private bool CanReloadLogin() => _rbac.Has(TaktPermCodes.ActionLogLoginReload);
+
+    /// <summary>
+    /// 是否允许导出登录日志。
+    /// </summary>
+    /// <returns>
+    /// 允许为 true。
+    /// </returns>
+    private bool CanExportLogin() => !IsBusy && _rbac.Has(TaktPermCodes.ActionLogLoginExport);
+
+    /// <summary>
+    /// 执行登录日志查询。
+    /// </summary>
+    /// <param name="demandQuery">
+    /// 是否校验查询权限。
+    /// </param>
+    /// <returns>
+    /// 异步任务。
+    /// </returns>
+    private async Task QueryLoginAsync(bool demandQuery = true)
+    {
+        if (demandQuery && !_rbac.TryDemand(TaktPermCodes.ActionLogLoginQuery, out var deny))
+        {
+            await _dialogs.ShowErrorAsync("ui.text.insufficientperms.message", deny);
+            return;
+        }
+
+        try
+        {
+            IsBusy = true;
+            var normalized = TaktKeyword.Canonical(Keyword);
+            if (!string.Equals(Keyword, normalized, StringComparison.Ordinal))
+                Keyword = normalized;
+            SetStatus("ui.text.queryingsystemlog.status", "ui.text.loginlogquerying.status");
+            var rows = await LoadLoginLogsAsync();
+            LoginLogs.SetItems(rows);
+            SetStatus("ui.text.systemlogquerycompleted.success", TaktLocalizer.Fill("ui.text.logquerycompleted.status", ("name", "ui.text.loginlog.title"), ("count", rows.Count.ToString())));
+        }
+        catch (Exception ex)
+        {
+            await _dialogs.ShowErrorAsync("ui.text.systemlogqueryfailed.error", ex.Message);
+            SetStatus("ui.text.systemlogqueryfailed.error", "ui.text.logsqueryfailed.error" + ex.Message);
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    /// <summary>
+    /// 读取最近 200 条登录日志。
+    /// </summary>
+    /// <returns>
+    /// 登录日志列表。
+    /// </returns>
+    private async Task<IReadOnlyList<TaktDataSyncLoginLogDto>> LoadLoginLogsAsync()
+    {
+        return (await _loginLogs.GetDataSyncLoginLogListAsync(new TaktDataSyncLoginLogQueryDto { Keyword = Keyword, PageIndex = 1, PageSize = 200 })).Items;
+    }
+
+    /// <summary>
+    /// 映射当前页登录日志导出行。
+    /// </summary>
+    /// <param name="rows">
+    /// 当前页记录。
+    /// </param>
+    /// <returns>
+    /// 导出行。
+    /// </returns>
+    private static List<TaktDataSyncLoginLogExportDto> MapLoginExport(IReadOnlyList<TaktDataSyncLoginLogDto> rows)
+        => rows.Select(row => new TaktDataSyncLoginLogExportDto
+        {
+            Id = row.Id,
+            LoginAt = row.LoginAt,
+            UserCode = row.UserCode,
+            LoginType = row.LoginType,
+            LoginStatusText = row.LoginStatusText,
+            LoginMessage = row.LoginMessage,
+            LoginIp = row.LoginIp,
+            LogoutAt = row.LogoutAt,
+            ElapsedMs = row.ElapsedMs,
+            SystemUser = row.SystemUser,
+            MachineName = row.MachineName,
+            HostName = row.HostName,
+            MacAddr = row.MacAddr,
+            SystemInfo = row.SystemInfo,
+            OsUiCulture = row.OsUiCulture,
+            CpuId = row.CpuId,
+            Framework = row.Framework,
+            AppVersion = row.AppVersion,
+            SessionId = row.SessionId
+        }).ToList();
 
     /// <summary>
     /// 导出日志 Excel。
@@ -732,13 +914,14 @@ public partial class TaktSystemLogViewModel : ObservableObject
     {
         var exportPerm = label switch
         {
-            "ui.text.operationlog.title" => TaktPermCodes.ActionLogOperExport,
-            "ui.text.executionlog.title" => TaktPermCodes.ActionLogProcessExport,
+            "ui.text.loginlog.title" => TaktPermCodes.ActionLogLoginExport,
+            "ui.text.operlog.title" => TaktPermCodes.ActionLogOperExport,
+            "ui.text.scriptlog.title" => TaktPermCodes.ActionLogScriptExport,
             _ => TaktPermCodes.ActionLogRunExport
         };
         if (!_rbac.TryDemand(exportPerm, out var deny))
         {
-            await _dialogs.ShowErrorAsync("ui.text.insufficientPerms.message", deny);
+            await _dialogs.ShowErrorAsync("ui.text.insufficientperms.message", deny);
             return;
         }
 
@@ -824,6 +1007,10 @@ public partial class TaktSystemLogViewModel : ObservableObject
         {
             Id = row.Id,
             CreatedAt = row.CreatedAt,
+            OperModule = row.OperModule,
+            OperUser = row.OperUser,
+            OperIp = row.OperIp,
+            OperTime = row.OperTime,
             OperType = row.OperType,
             OperMethod = row.OperMethod,
             OperStatusText = TaktLocalizer.T(row.OperStatusText),
@@ -838,7 +1025,7 @@ public partial class TaktSystemLogViewModel : ObservableObject
         }).ToList();
 
     /// <summary>
-    /// 把脚本执行日志映射为导出行。
+    /// 把脚本日志映射为导出行。
     /// </summary>
     /// <param name="rows">
     /// 列表行。
@@ -846,8 +1033,8 @@ public partial class TaktSystemLogViewModel : ObservableObject
     /// <returns>
     /// 导出行。
     /// </returns>
-    private static List<TaktDataSyncRunLogExportDto> MapRunLogExport(IReadOnlyList<TaktDataSyncRunLogDto> rows)
-        => rows.Select(row => new TaktDataSyncRunLogExportDto
+    private static List<TaktDataSyncScriptLogExportDto> MapScriptExport(IReadOnlyList<TaktDataSyncScriptLogDto> rows)
+        => rows.Select(row => new TaktDataSyncScriptLogExportDto
         {
             Id = row.Id,
             ScriptName = row.ScriptName,
@@ -861,7 +1048,7 @@ public partial class TaktSystemLogViewModel : ObservableObject
         }).ToList();
 
     /// <summary>
-    /// 把运行日志映射为导出行。
+    /// 把执行日志映射为导出行。
     /// </summary>
     /// <param name="rows">
     /// 列表行。
@@ -869,14 +1056,178 @@ public partial class TaktSystemLogViewModel : ObservableObject
     /// <returns>
     /// 导出行。
     /// </returns>
-    private static List<TaktRuntimeLogExportDto> MapRuntimeExport(IReadOnlyList<TaktRuntimeLogDto> rows)
-        => rows.Select(row => new TaktRuntimeLogExportDto
+    private static List<TaktDataSyncRunLogExportDto> MapRunExport(IReadOnlyList<TaktDataSyncRunLogDto> rows)
+        => rows.Select(row => new TaktDataSyncRunLogExportDto
         {
-            FileName = row.FileName,
-            LineNo = row.LineNo,
+            Id = row.Id,
             LoggedAt = row.LoggedAt,
-            Level = row.Level,
-            Message = TaktLocalizer.T(row.Message)
+            LogLevel = row.LogLevel,
+            LogSource = row.LogSource,
+            LogMessage = TaktLocalizer.T(row.LogMessage),
+            ExceptionText = row.ExceptionText,
+            UserCode = row.UserCode,
+            MachineName = row.MachineName,
+            LogIp = row.LogIp,
+            ProcessId = row.ProcessId,
+            ThreadId = row.ThreadId,
+            AppVersion = row.AppVersion,
+            SessionId = row.SessionId
         }).ToList();
+
+    /// <summary>
+    /// 删除登录日志。
+    /// </summary>
+    /// <param name="days">
+    /// 保留天数；0 表示全部删除。
+    /// </param>
+    /// <returns>
+    /// 删除任务。
+    /// </returns>
+    [RelayCommand(CanExecute = nameof(CanDeleteLogin))]
+    private async Task DeleteLoginAsync(string days)
+        => await DeleteLogsAsync(TaktLogKind.Login, TaktPermCodes.ActionLogLoginDelete, "ui.text.loginlog.title", days, null, () => QueryLoginAsync(demandQuery: false));
+
+    /// <summary>
+    /// 是否允许删除登录日志。
+    /// </summary>
+    /// <returns>
+    /// 空闲且有删除权限时为 true。
+    /// </returns>
+    private bool CanDeleteLogin(string? days) => !IsBusy && _rbac.Has(TaktPermCodes.ActionLogLoginDelete);
+
+    /// <summary>
+    /// 删除执行日志。
+    /// </summary>
+    /// <param name="days">
+    /// 保留天数；0 表示全部删除。
+    /// </param>
+    /// <returns>
+    /// 删除任务。
+    /// </returns>
+    [RelayCommand(CanExecute = nameof(CanDeleteRun))]
+    private async Task DeleteRunAsync(string days)
+        => await DeleteLogsAsync(TaktLogKind.Run, TaktPermCodes.ActionLogRunDelete, "ui.text.runlog.title", days, null, () => QueryRunAsync(demandQuery: false));
+
+    /// <summary>
+    /// 是否允许删除执行日志。
+    /// </summary>
+    /// <returns>
+    /// 空闲且有删除权限时为 true。
+    /// </returns>
+    private bool CanDeleteRun(string? days) => !IsBusy && _rbac.Has(TaktPermCodes.ActionLogRunDelete);
+
+    /// <summary>
+    /// 删除操作日志。
+    /// </summary>
+    /// <param name="days">
+    /// 保留天数；0 表示全部删除。
+    /// </param>
+    /// <returns>
+    /// 删除任务。
+    /// </returns>
+    [RelayCommand(CanExecute = nameof(CanDeleteOper))]
+    private async Task DeleteOperAsync(string days)
+        => await DeleteLogsAsync(TaktLogKind.Oper, TaktPermCodes.ActionLogOperDelete, "ui.text.operlog.title", days, null, () => QueryOperAsync(demandQuery: false));
+
+    /// <summary>
+    /// 是否允许删除操作日志。
+    /// </summary>
+    /// <returns>
+    /// 空闲且有删除权限时为 true。
+    /// </returns>
+    private bool CanDeleteOper(string? days) => !IsBusy && _rbac.Has(TaktPermCodes.ActionLogOperDelete);
+
+    /// <summary>
+    /// 删除脚本日志。
+    /// </summary>
+    /// <param name="days">
+    /// 保留天数；0 表示全部删除。
+    /// </param>
+    /// <returns>
+    /// 删除任务。
+    /// </returns>
+    [RelayCommand(CanExecute = nameof(CanDeleteScript))]
+    private async Task DeleteScriptAsync(string days)
+        => await DeleteLogsAsync(TaktLogKind.Script, TaktPermCodes.ActionLogScriptDelete, "ui.text.scriptlog.title", days, null, () => QueryScriptAsync(demandQuery: false));
+
+    /// <summary>
+    /// 是否允许删除脚本日志。
+    /// </summary>
+    /// <returns>
+    /// 空闲且有删除权限时为 true。
+    /// </returns>
+    private bool CanDeleteScript(string? days) => !IsBusy && _rbac.Has(TaktPermCodes.ActionLogScriptDelete);
+
+    /// <summary>
+    /// 确认后删除指定范围的日志并刷新列表。
+    /// </summary>
+    /// <param name="kind">
+    /// 日志类别。
+    /// </param>
+    /// <param name="permission">
+    /// 删除权限编码。
+    /// </param>
+    /// <param name="title">
+    /// 日志名称翻译键。
+    /// </param>
+    /// <param name="days">
+    /// 保留天数；0 表示全部删除。
+    /// </param>
+    /// <param name="note">
+    /// 确认框注意事项；为空时使用默认提示。
+    /// </param>
+    /// <param name="reloadAsync">
+    /// 刷新当前日志列表。
+    /// </param>
+    /// <returns>
+    /// 删除任务。
+    /// </returns>
+    /// <remarks>
+    /// 删除范围为整张日志表，不受查询关键字影响。
+    /// </remarks>
+    private async Task DeleteLogsAsync(TaktLogKind kind, string permission, string title, string days, string? note, Func<Task> reloadAsync)
+    {
+        if (!_rbac.TryDemand(permission, out var deny))
+        {
+            await _dialogs.ShowErrorAsync("ui.text.insufficientperms.message", deny);
+            return;
+        }
+
+        try
+        {
+            IsBusy = true;
+            var keepDays = int.Parse(days, System.Globalization.CultureInfo.InvariantCulture);
+            DateTime? cutoff = keepDays > 0 ? DateTime.Now.AddDays(-keepDays) : null;
+            var count = await _logMaintenance.CountLogsAsync(kind, cutoff);
+            if (count == 0)
+            {
+                await _dialogs.ShowInfoAsync("ui.text.delete.label", "ui.text.deletelog.empty");
+                return;
+            }
+
+            var confirm = TaktLocalizer.Fill(
+                cutoff is null ? "ui.text.deletelogall.confirm" : "ui.text.deletelogbefore.confirm",
+                ("name", title),
+                ("days", days),
+                ("count", count.ToString()));
+            if (!await _dialogs.ConfirmAsync("ui.text.delete.label", confirm, note: note))
+                return;
+
+            var deleted = await _logMaintenance.DeleteLogsAsync(kind, cutoff);
+            await reloadAsync();
+            var message = TaktLocalizer.Fill("ui.text.deletelog.success", ("count", deleted.ToString()));
+            SetStatus(message);
+            await _dialogs.ShowInfoAsync("ui.text.delete.label", message);
+        }
+        catch (Exception ex)
+        {
+            SetStatus("ui.text.deletelog.error", ex.Message);
+            await _dialogs.ShowErrorAsync("ui.text.deletelog.error", ex.Message);
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
 }
 

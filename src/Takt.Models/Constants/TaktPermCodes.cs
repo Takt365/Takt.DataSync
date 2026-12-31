@@ -147,17 +147,25 @@ public static class TaktPermCodes
     public const string MenuLog = "dir:datasync:log:list";
 
     /// <summary>
+    /// 登录日志菜单。
+    /// </summary>
+    /// <remarks>
+    /// 权限码：menu:datasync:loglogin:list。
+    /// </remarks>
+    public const string MenuLogLogin = "menu:datasync:loglogin:list";
+
+    /// <summary>
     /// 操作日志。
     /// </summary>
     public const string MenuLogOper = "menu:datasync:logoper:list";
 
     /// <summary>
-    /// 处理日志。
+    /// 脚本日志。
     /// </summary>
-    public const string MenuLogProcess = "menu:datasync:logprocess:list";
+    public const string MenuLogScript = "menu:datasync:logscript:list";
 
     /// <summary>
-    /// 运行日志。
+    /// 执行日志。
     /// </summary>
     public const string MenuLogRun = "menu:datasync:logrun:list";
 
@@ -284,7 +292,7 @@ public static class TaktPermCodes
     public const string ActionScriptImport = "btn:datasync:script:import";
 
     /// <summary>
-    /// 查询执行日志。
+    /// 查询脚本日志。
     /// </summary>
     public const string ActionScheduleQuery = "btn:datasync:schedule:query";
 
@@ -569,6 +577,46 @@ public static class TaktPermCodes
     public const string ActionTranslationExport = "btn:datasync:translation:export";
 
     /// <summary>
+    /// 查询登录日志。
+    /// </summary>
+    /// <remarks>
+    /// 权限码：btn:datasync:loglogin:query。
+    /// </remarks>
+    public const string ActionLogLoginQuery = "btn:datasync:loglogin:query";
+
+    /// <summary>
+    /// 重置登录日志。
+    /// </summary>
+    /// <remarks>
+    /// 权限码：btn:datasync:loglogin:reset。
+    /// </remarks>
+    public const string ActionLogLoginReset = "btn:datasync:loglogin:reset";
+
+    /// <summary>
+    /// 刷新登录日志。
+    /// </summary>
+    /// <remarks>
+    /// 权限码：btn:datasync:loglogin:reload。
+    /// </remarks>
+    public const string ActionLogLoginReload = "btn:datasync:loglogin:reload";
+
+    /// <summary>
+    /// 导出登录日志。
+    /// </summary>
+    /// <remarks>
+    /// 权限码：btn:datasync:loglogin:export。
+    /// </remarks>
+    public const string ActionLogLoginExport = "btn:datasync:loglogin:export";
+
+    /// <summary>
+    /// 删除登录日志。
+    /// </summary>
+    /// <remarks>
+    /// 权限码：btn:datasync:loglogin:delete。
+    /// </remarks>
+    public const string ActionLogLoginDelete = "btn:datasync:loglogin:delete";
+
+    /// <summary>
     /// 操作日志查询。
     /// </summary>
     public const string ActionLogOperQuery = "btn:datasync:logoper:query";
@@ -589,52 +637,76 @@ public static class TaktPermCodes
     public const string ActionLogOperExport = "btn:datasync:logoper:export";
 
     /// <summary>
-    /// 处理日志查询。
+    /// 删除操作日志。
     /// </summary>
-    public const string ActionLogProcessQuery = "btn:datasync:logprocess:query";
+    /// <remarks>
+    /// 权限码：btn:datasync:logoper:delete。
+    /// </remarks>
+    public const string ActionLogOperDelete = "btn:datasync:logoper:delete";
 
     /// <summary>
-    /// 处理日志重置。
+    /// 脚本日志查询。
     /// </summary>
-    public const string ActionLogProcessReset = "btn:datasync:logprocess:reset";
+    public const string ActionLogScriptQuery = "btn:datasync:logscript:query";
 
     /// <summary>
-    /// 处理日志刷新。
+    /// 脚本日志重置。
     /// </summary>
-    public const string ActionLogProcessReload = "btn:datasync:logprocess:reload";
+    public const string ActionLogScriptReset = "btn:datasync:logscript:reset";
 
     /// <summary>
-    /// 处理日志导出。
+    /// 脚本日志刷新。
     /// </summary>
-    public const string ActionLogProcessExport = "btn:datasync:logprocess:export";
+    public const string ActionLogScriptReload = "btn:datasync:logscript:reload";
 
     /// <summary>
-    /// 运行日志查询。
+    /// 脚本日志导出。
+    /// </summary>
+    public const string ActionLogScriptExport = "btn:datasync:logscript:export";
+
+    /// <summary>
+    /// 删除脚本日志。
+    /// </summary>
+    /// <remarks>
+    /// 权限码：btn:datasync:logscript:delete。
+    /// </remarks>
+    public const string ActionLogScriptDelete = "btn:datasync:logscript:delete";
+
+    /// <summary>
+    /// 执行日志查询。
     /// </summary>
     public const string ActionLogRunQuery = "btn:datasync:logrun:query";
 
     /// <summary>
-    /// 运行日志重置。
+    /// 执行日志重置。
     /// </summary>
     public const string ActionLogRunReset = "btn:datasync:logrun:reset";
 
     /// <summary>
-    /// 运行日志刷新。
+    /// 执行日志刷新。
     /// </summary>
     public const string ActionLogRunReload = "btn:datasync:logrun:reload";
 
     /// <summary>
-    /// 运行日志导出。
+    /// 执行日志导出。
     /// </summary>
     public const string ActionLogRunExport = "btn:datasync:logrun:export";
 
     /// <summary>
-    /// 重置执行日志查询。
+    /// 删除执行日志。
+    /// </summary>
+    /// <remarks>
+    /// 权限码：btn:datasync:logrun:delete。
+    /// </remarks>
+    public const string ActionLogRunDelete = "btn:datasync:logrun:delete";
+
+    /// <summary>
+    /// 重置脚本日志查询。
     /// </summary>
     public const string ActionScheduleReset = "btn:datasync:schedule:reset";
 
     /// <summary>
-    /// 刷新执行日志。
+    /// 刷新脚本日志。
     /// </summary>
     public const string ActionScheduleReload = "btn:datasync:schedule:reload";
 
@@ -668,9 +740,10 @@ public static class TaktPermCodes
         "Settings" => MenuSettings,
         "System" => MenuSystem,
         "Log" => MenuLog,
+        "LoginLog" => MenuLogLogin,
         "OperLog" => MenuLogOper,
-        "ProcessLog" => MenuLogProcess,
-        "RuntimeLog" => MenuLogRun,
+        "ScriptLog" => MenuLogScript,
+        "RunLog" => MenuLogRun,
         "Script" => MenuScript,
         "Schedule" => MenuSchedule,
         "Perm" => MenuPerm,

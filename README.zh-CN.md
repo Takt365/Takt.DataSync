@@ -67,7 +67,7 @@ Windows 10.0.17763 或更高 · WinUI 3 · 自包含发布
 | 主页 | 进入脚本、定时任务和系统日志。 |
 | 系统设置 | 页签：系统参数、密码管理。系统参数显示当前数据库。密码管理用当前 Windows 用户重新加密数据库密码。 |
 | 脚本 | 新增、编辑、导入、删除，以及执行一条脚本。SQL 保持原文。 |
-| 定时任务 | 启停 Hangfire，手工执行全部启用脚本，查看执行日志。 |
+| 定时任务 | 启停 Hangfire，手工执行全部启用脚本，查看脚本日志。 |
 | 系统帮助 | 页签：文档、许可、关于、系统信息。 |
 
 定时开启后，执行不可用。先停止定时。
@@ -91,13 +91,13 @@ Windows 10.0.17763 或更高 · WinUI 3 · 自包含发布
 
 **日志**
 
-- 每次执行写入 `Takt_Wpf_DataSync_RunLog`：脚本主键、名称、SQL 快照、触发方式（`schedule` 或 `manual`）、开始、结束、受影响行数、耗时、成败、消息。
+- 每次执行写入 `Takt_Wpf_DataSync_ScriptLog`：脚本主键、名称、SQL 快照、触发方式（`schedule` 或 `manual`）、开始、结束、受影响行数、耗时、成败、消息。
 - 消息按 `GO` 分批写出步骤说明、本批行数和脚本里的 `PRINT`。
-- 系统日志还有操作日志和运行日志页签。
+- 系统日志包含登录日志、操作日志、脚本日志和执行日志页签。
 
 **表**
 
-- `Database:InitDb=true` 时创建 Auth 表，含 `Takt_Wpf_DataSync_Script` 与 `Takt_Wpf_DataSync_RunLog`。
+- `Database:InitDb=true` 时创建 Auth 表，含 `Takt_Wpf_DataSync_Script` 与 `Takt_Wpf_DataSync_ScriptLog`。
 - 用户 SQL 按原文在当前连接的数据库执行。程序不创建、不改这些业务表。
 
 ---

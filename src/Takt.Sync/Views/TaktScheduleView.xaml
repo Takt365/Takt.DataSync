@@ -5,7 +5,7 @@
      文件名称：TaktScheduleView.xaml
      创建时间：2026-12-29
      创建人：Takt365(Cursor AI)
-     功能描述：定时任务页：启停调度、手工执行与执行日志。
+     功能描述：定时任务页：启停调度、手工执行与脚本日志。
 
      版权信息：Copyright (c) 2026 Takt All rights reserved.
      免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -44,14 +44,14 @@
     </StackPanel>
 
     <tables:TaktDataTable
-        x:Name="ucExecutionLogTable"
+        x:Name="ucScriptLogTable"
         Grid.Row="1"
         Keyword="{Binding LogKeyword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-        PlaceholderText="{loc:TaktDynamicResource Key='ui.text.executionlog.placeholder'}"
+        PlaceholderText="{loc:TaktDynamicResource Key='ui.text.scriptlog.placeholder'}"
         QueryCommand="{Binding QueryLogsCommand}"
         ResetCommand="{Binding ResetLogsCommand}"
         RefreshCommand="{Binding ReloadLogsCommand}"
-        PagedSource="{Binding ExecutionLogs}">
+        PagedSource="{Binding ScriptLogs}">
       <tables:TaktDataTable.ToolbarContent>
         <StackPanel Orientation="Horizontal" Spacing="12">
           <Button x:Name="btnSchedule"

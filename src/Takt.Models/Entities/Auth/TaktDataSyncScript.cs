@@ -22,9 +22,9 @@ namespace Takt.Models.Entities.Auth;
 /// ScriptType：file=单个 SQL 文件，text=SQL 语句。
 /// FileName：单个 SQL 文件名，对应运行目录 scripts。
 /// SqlText：SQL 语句原文。单个 SQL 文件不把文件内容写入本列。
-/// 读取时：file 取文件原文，text 取 SqlText。
+/// 读取时：file 取文件原文，text 取 SqlText。写入时：file 把原文写回文件。
 /// IsEnabled：1=启用，0=停用。
-/// InitDb 开启时与权限表、多语言表、执行日志表一起 CodeFirst。
+/// InitDb 开启时与权限表、多语言表、脚本日志表一起 CodeFirst。
 /// </remarks>
 [SugarTable("Takt_Wpf_DataSync_Script", "SQL脚本")]
 public class TaktDataSyncScript : TaktAuditEntityBase

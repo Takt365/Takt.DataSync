@@ -1,4 +1,4 @@
--- ========================================
+﻿-- ========================================
 -- 项目名称：节拍·Takt.DataSync
 -- 文件名称：09-leanfine-rebuild-biz.sql
 -- 创建时间：2026-12-29
@@ -22,19 +22,14 @@
 SET XACT_ABORT ON;
 GO
 
--- 09.00 目标生产订单按订单号+去前导0物料号去重，保留最大 GUID
+-- 09.00 目标生产订单按订单号+物料号去重，保留最大 GUID
 ;WITH dup AS
 (
     SELECT ROW_NUMBER() OVER
     (
         PARTITION BY
             [Porderno],
-            CASE
-                WHEN NULLIF([Porderhbn], N'') IS NOT NULL
-                 AND PATINDEX(N'%[^0-9]%', [Porderhbn]) = 0
-                THEN CAST(CONVERT(bigint, [Porderhbn]) AS nvarchar(50))
-                ELSE [Porderhbn]
-            END
+            [Porderhbn]
         ORDER BY [GUID] DESC
     ) AS rn
     FROM [LeanFine_Pord].[dbo].[PP_Order]
@@ -51,17 +46,7 @@ BEGIN TRY
     MERGE [LeanFine_Pord].[dbo].[PP_Order] AS dest
     USING [LeanFine_Pord].[dbo].[PP_SapOrder] AS src
         ON dest.[Porderno] = src.[D_SAP_COOIS_C002]
-       AND CASE
-                WHEN NULLIF(dest.[Porderhbn], N'') IS NOT NULL
-                 AND PATINDEX(N'%[^0-9]%', dest.[Porderhbn]) = 0
-                THEN CAST(CONVERT(bigint, dest.[Porderhbn]) AS nvarchar(50))
-                ELSE dest.[Porderhbn]
-            END = CASE
-                WHEN NULLIF(src.[D_SAP_COOIS_C003], N'') IS NOT NULL
-                 AND PATINDEX(N'%[^0-9]%', src.[D_SAP_COOIS_C003]) = 0
-                THEN CAST(CONVERT(bigint, src.[D_SAP_COOIS_C003]) AS nvarchar(50))
-                ELSE src.[D_SAP_COOIS_C003]
-            END
+       AND dest.[Porderhbn] = src.[D_SAP_COOIS_C003]
     WHEN MATCHED AND EXISTS
     (
         SELECT dest.[Porderplt], dest.[Pordertype], dest.[Porderhbn], dest.[Porderlot], dest.[Porderqty], dest.[Porderdate], dest.[Porderroute]
@@ -94,7 +79,7 @@ BEGIN TRY
             N'', N'', N'', N'', N'', N'',
             0, 0, 0, 0, 0, 0,
             src.[IsDeleted], src.[Remark], src.[Creator], src.[CreateDate], src.[Modifier], src.[ModifyDate]
-        )
+        );
     PRINT N'09.01 PP_Order MERGE：' + CAST(@@ROWCOUNT AS nvarchar(20)) + N' 行';
 
     COMMIT;
@@ -125,31 +110,15 @@ WHERE ISNULL(dest.[Porderserial], N'') <> src.serial_range;
 PRINT N'09.02 PP_Order 回写序列号区间：' + CAST(@@ROWCOUNT AS nvarchar(20)) + N' 行';
 GO
 
--- 09.03 目标工时按工厂+去前导0物料+工序去重，保留最大 GUID
+-- 09.03 目标工时按工厂+物料+工序去重，保留最大 GUID
 ;WITH dup AS
 (
     SELECT ROW_NUMBER() OVER
     (
         PARTITION BY
             [Proplnt],
-            CASE
-                WHEN NULLIF([Proitem], N'') IS NOT NULL
-                 AND PATINDEX(N'%[^0-9]%', [Proitem]) = 0
-                THEN CAST(CONVERT(bigint, [Proitem]) AS nvarchar(50))
-                ELSE [Proitem]
-            END,
-            CASE
-                WHEN CHARINDEX(N'||', [Prowcname]) > 0
-                 AND LEFT([Prowcname], CHARINDEX(N'||', [Prowcname]) - 1) = [Proitem]
-                THEN
-                    CASE
-                        WHEN NULLIF([Proitem], N'') IS NOT NULL
-                         AND PATINDEX(N'%[^0-9]%', [Proitem]) = 0
-                        THEN CAST(CONVERT(bigint, [Proitem]) AS nvarchar(50))
-                        ELSE [Proitem]
-                    END + SUBSTRING([Prowcname], CHARINDEX(N'||', [Prowcname]), 4000)
-                ELSE [Prowcname]
-            END
+            [Proitem],
+            [Prowcname]
         ORDER BY [GUID] DESC
     ) AS rn
     FROM [LeanFine_Pord].[dbo].[PP_Manhour]
@@ -203,24 +172,8 @@ BEGIN TRY
     MERGE [LeanFine_Pord].[dbo].[PP_Manhour] AS dest
     USING (SELECT * FROM src WHERE rn = 1) AS src
         ON dest.[Proplnt] = src.[Proplnt]
-       AND CASE
-                WHEN NULLIF(dest.[Proitem], N'') IS NOT NULL
-                 AND PATINDEX(N'%[^0-9]%', dest.[Proitem]) = 0
-                THEN CAST(CONVERT(bigint, dest.[Proitem]) AS nvarchar(50))
-                ELSE dest.[Proitem]
-            END = src.[Proitem]
-       AND CASE
-                WHEN CHARINDEX(N'||', dest.[Prowcname]) > 0
-                 AND LEFT(dest.[Prowcname], CHARINDEX(N'||', dest.[Prowcname]) - 1) = dest.[Proitem]
-                THEN
-                    CASE
-                        WHEN NULLIF(dest.[Proitem], N'') IS NOT NULL
-                         AND PATINDEX(N'%[^0-9]%', dest.[Proitem]) = 0
-                        THEN CAST(CONVERT(bigint, dest.[Proitem]) AS nvarchar(50))
-                        ELSE dest.[Proitem]
-                    END + SUBSTRING(dest.[Prowcname], CHARINDEX(N'||', dest.[Prowcname]), 4000)
-                ELSE dest.[Prowcname]
-            END = src.[Prowcname]
+       AND dest.[Proitem] = src.[Proitem]
+       AND dest.[Prowcname] = src.[Prowcname]
     WHEN MATCHED AND EXISTS
     (
         SELECT dest.[Proitem], dest.[Prowcname], dest.[Promodel], dest.[Protext], dest.[Prowctext], dest.[Proshort], dest.[Propset], dest.[Prorate], dest.[Prost], dest.[Proset], dest.[Prodesc]
@@ -257,7 +210,7 @@ BEGIN TRY
             N'', N'', N'', N'', N'', N'',
             0, 0, 0, 0, 0, 0,
             0, src.[Remark], src.[Creator], src.[CreateDate], src.[Modifier], src.[ModifyDate]
-        )
+        );
     PRINT N'09.04 PP_Manhour MERGE：' + CAST(@@ROWCOUNT AS nvarchar(20)) + N' 行';
 
     COMMIT;
@@ -269,18 +222,12 @@ BEGIN CATCH
 END CATCH;
 GO
 
--- 09.05 目标物料按去前导0物料号去重，保留最大 GUID
+-- 09.05 目标物料按物料号去重，保留最大 GUID
 ;WITH dup AS
 (
     SELECT ROW_NUMBER() OVER
     (
-        PARTITION BY
-            CASE
-                WHEN NULLIF([MatItem], N'') IS NOT NULL
-                 AND PATINDEX(N'%[^0-9]%', [MatItem]) = 0
-                THEN CAST(CONVERT(bigint, [MatItem]) AS nvarchar(50))
-                ELSE [MatItem]
-            END
+        PARTITION BY [MatItem]
         ORDER BY [GUID] DESC
     ) AS rn
     FROM [LeanFine_Pord].[dbo].[MM_Material]
@@ -296,12 +243,7 @@ BEGIN TRY
 
     MERGE [LeanFine_Pord].[dbo].[MM_Material] AS dest
     USING [LeanFine_Pord].[dbo].[PP_SapMaterial] AS src
-        ON CASE
-                WHEN NULLIF(dest.[MatItem], N'') IS NOT NULL
-                 AND PATINDEX(N'%[^0-9]%', dest.[MatItem]) = 0
-                THEN CAST(CONVERT(bigint, dest.[MatItem]) AS nvarchar(50))
-                ELSE dest.[MatItem]
-            END = src.[D_SAP_ZCA1D_Z002]
+        ON dest.[MatItem] = src.[D_SAP_ZCA1D_Z002]
     WHEN MATCHED AND EXISTS
     (
         SELECT
@@ -378,7 +320,7 @@ BEGIN TRY
             N'', N'', N'', N'', N'', N'',
             0, 0, 0, 0, 0, 0,
             src.[IsDeleted], src.[Remark], src.[Creator], src.[CreateDate], src.[Modifier], src.[ModifyDate]
-        )
+        );
     PRINT N'09.06 MM_Material MERGE：' + CAST(@@ROWCOUNT AS nvarchar(20)) + N' 行';
 
     COMMIT;
@@ -418,7 +360,7 @@ BEGIN TRY
             N'', N'', N'', N'', N'', N'',
             0, 0, 0, 0, 0, 0,
             src.[isDelete], LEFT(src.[Remark], 400), src.[Creator], src.[CreateTime], src.[Modifier], src.[ModifyTime]
-        )
+        );
     PRINT N'09.07 QM_CheckAQL MERGE：' + CAST(@@ROWCOUNT AS nvarchar(20)) + N' 行';
 
     COMMIT;
@@ -456,7 +398,7 @@ BEGIN TRY
             N'', N'', N'', N'', N'', N'',
             0, 0, 0, 0, 0, 0,
             0, N'', N'admin', CONVERT(varchar(19), GETDATE(), 120)
-        )
+        );
     PRINT N'09.08 PP_Efficiency MERGE：' + CAST(@@ROWCOUNT AS nvarchar(20)) + N' 行';
 
     COMMIT;
