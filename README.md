@@ -13,7 +13,7 @@ Store SQL as written. Run it on a Hangfire schedule through SqlSugar.
 Windows 10.0.17763 or later · WinUI 3 · Self-contained
 
 > [!NOTE]
-> Project **Takt.DataSync** · Version **0.1.0.0** · Developer **Takt365**.
+> Project **Takt.DataSync** · Version **0.1.0.1** · Developer **Takt365**.
 > The database password must be DPAPI ciphertext. Do not store plaintext.
 > SQL is saved and executed as written. The app does not rewrite the script.
 
@@ -185,7 +185,7 @@ Refresh screenshots after the app can sign in:
 | Project | Takt.DataSync |
 | Product | Data Sync |
 | Developer | Takt365 |
-| Version | 0.1.0.0 |
+| Version | 0.1.0.1 |
 | License | Proprietary software. Copying, modification, distribution, or other use without authorization is not allowed. |
 | Copyright | Copyright (c) 2025-2026 Takt Technology Co., Ltd. All rights reserved. |
 
